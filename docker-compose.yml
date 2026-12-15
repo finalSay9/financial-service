@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: reloan_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - loan_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: reloan_redis
+    restart: always
+    ports:
+      - "${REDIS_PORT}:6379"
+    networks:
+      - loan_network
+
+volumes:
+  postgres_data:
+
+networks:
+  loan_network:
+    driver: bridge
