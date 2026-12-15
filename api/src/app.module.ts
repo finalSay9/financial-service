@@ -4,9 +4,22 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { BorrowerModule } from './borrower/borrower.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
+import { resolve } from 'path';
 
 @Module({
-  imports: [AuthModule, StaffModule, BorrowerModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [resolve(process.cwd(), '../.env'), '.env'],
+    }),
+    ScheduleModule.forRoot(),
+    PrismaModule,
+    AuthModule, 
+    StaffModule, 
+    BorrowerModule],
   controllers: [AppController],
   providers: [AppService],
 })

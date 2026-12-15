@@ -1,0 +1,733 @@
+generator client {
+  provider     = "prisma-client-js"
+  output       = "./generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ENUMS
+
+// Who performed an action. SYSTEM = crons, webhooks, automated KYC.
+enum ActorType {
+  BORROWER
+  STAFF
+  SYSTEM
+}
+
+// Staff only. Borrowers are their own model, so BORROWER is no longer a role.
+enum StaffRole {
+  LOAN_OFFICER
+  ACCOUNTANT
+  COMPLIANCE_OFFICER
+  SUPER_ADMIN
+}
+
+enum KycStatus {
+  PENDING
+  NEEDS_REVIEW // system was unsure -> goes to a compliance officer (hybrid mode)
+  VERIFIED
+  REJECTED
+}
+
+enum KycMethod {
+  SYSTEM
+  MANUAL
+}
+
+enum KycDocumentType {
+  NATIONAL_ID
+  PASSPORT
+  DRIVERS_LICENSE
+  OTHER
+}
+
+enum NotificationType {
+  LOAN_APPROVED
+  LOAN_REJECTED
+  LOAN_DISBURSED
+  REPAYMENT_RECEIVED
+  REPAYMENT_REMINDER
+  INSTALLMENT_OVERDUE
+  PENALTY_ASSESSED
+  KYC_VERIFIED
+  KYC_REJECTED
+  KYC_REVIEW_REQUIRED // staff-facing
+}
+
+enum LoanStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  DISBURSED
+  CLOSED
+  DEFAULTED
+  CANCELLED
+}
+
+enum RepaymentFrequency {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+}
+
+enum InterestType {
+  FLAT
+  REDUCING_BALANCE
+}
+
+enum InstallmentStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+enum TransactionType {
+  DISBURSEMENT
+  REPAYMENT
+  PENALTY
+  FEE
+  REFUND
+  ADJUSTMENT
+}
+
+// Mobile money / bank callbacks are asynchronous, so a transaction
+// can exist before it is confirmed.
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REVERSED
+}
+
+enum FeeType {
+  FIXED
+  PERCENTAGE
+}
+
+enum LateFeeType {
+  FIXED
+  PERCENTAGE
+}
+
+enum TermUnit {
+  WEEKS
+  MONTHS
+}
+
+// ============================================================
+// BORROWER
+// Self-registers. Logs in with phone.
+// ============================================================
+
+model Borrower {
+  id String @id @default(uuid())
+
+  name       String
+  address    String
+  occupation String
+
+  // Login identifier.
+  // NOTE: with soft delete, a deleted borrower still holds this number.
+  // If you want re-registration, replace @unique with a partial unique
+  // index (WHERE deleted_at IS NULL) in a raw SQL migration.
+  phone           String    @unique
+  phoneVerifiedAt DateTime? @map("phone_verified_at")
+
+  email String? @unique
+
+  // If borrowers become OTP-only, make this optional.
+  passwordHash String @map("password_hash")
+
+  // Denormalized CURRENT state. History lives in KycVerification.
+  kycStatus KycStatus @default(PENDING) @map("kyc_status")
+
+  avatarUrl String? @map("avatar_url")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  loans            Loan[]
+  kycVerifications KycVerification[]
+  feedback         Feedback[]
+  notifications    Notification[]
+  refreshTokens    RefreshToken[]
+
+  @@index([kycStatus])
+  @@map("borrowers")
+}
+
+// ============================================================
+// STAFF (admins)
+// Registered by a super admin. Logs in with company email.
+// The first SUPER_ADMIN is created by a seed script (createdById = null).
+// ============================================================
+
+model Staff {
+  id String @id @default(uuid())
+
+  name String
+
+  // Always store lowercased/trimmed (normalize in the service layer).
+  email String @unique
+
+  phone String? @unique
+
+  passwordHash String @map("password_hash")
+
+  role StaffRole
+
+  isActive Boolean @default(true) @map("is_active")
+
+  // Super admin creates the account with a temporary password.
+  mustChangePassword Boolean @default(true) @map("must_change_password")
+
+  lastLoginAt DateTime? @map("last_login_at")
+
+  avatarUrl String? @map("avatar_url")
+
+  // Which super admin registered this account
+  createdById String? @map("created_by_id")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  createdBy    Staff?  @relation("StaffCreatedBy", fields: [createdById], references: [id])
+  createdStaff Staff[] @relation("StaffCreatedBy")
+
+  approvedLoans  Loan[] @relation("LoanApprovedBy")
+  rejectedLoans  Loan[] @relation("LoanRejectedBy")
+  disbursedLoans Loan[] @relation("LoanDisbursedBy")
+
+  kycReviews            KycVerification[]
+  loanStatusChanges     LoanStatusHistory[]
+  initiatedTransactions Transaction[]
+  notifications         Notification[]
+  refreshTokens         RefreshToken[]
+
+  @@index([role])
+  @@index([isActive])
+  @@index([createdById])
+  @@map("staff")
+}
+
+// ============================================================
+// AUTH SESSIONS
+// One table for both portals. Exactly ONE of borrowerId / staffId
+// must be set -> enforce with a CHECK constraint (raw SQL migration).
+// ============================================================
+
+model RefreshToken {
+  id String @id @default(uuid())
+
+  borrowerId String? @map("borrower_id")
+  staffId    String? @map("staff_id")
+
+  // Store a hash of the token, never the token itself.
+  tokenHash String @unique @map("token_hash")
+
+  userAgent String? @map("user_agent")
+  ipAddress String? @map("ip_address")
+
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  borrower Borrower? @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+  staff    Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([borrowerId])
+  @@index([staffId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ============================================================
+// KYC VERIFICATION
+// One row per verification ATTEMPT. Today every row is SYSTEM.
+// In hybrid mode, a low-confidence result becomes NEEDS_REVIEW and a
+// compliance officer produces a MANUAL decision.
+// ============================================================
+
+model KycVerification {
+  id String @id @default(uuid())
+
+  borrowerId String @map("borrower_id")
+
+  method KycMethod
+  status KycStatus @default(PENDING)
+
+  // OCR/verification provider used (null for purely manual review)
+  provider String?
+
+  documentType KycDocumentType @map("document_type")
+
+  // Sensitive: encrypt at application level before storing.
+  documentNumberEnc String? @map("document_number_enc")
+
+  // Keyed hash (HMAC) of the document number, used only to detect
+  // the same ID being registered by multiple borrowers.
+  documentNumberHash String? @map("document_number_hash")
+
+  // Match/OCR confidence, e.g. 0.9421
+  confidence Decimal? @db.Decimal(5, 4)
+
+  failureReason    String? @map("failure_reason")
+  providerResponse Json?   @map("provider_response")
+
+  // Only set for MANUAL reviews
+  reviewedById String?   @map("reviewed_by_id")
+  reviewedAt   DateTime? @map("reviewed_at")
+
+  verifiedAt DateTime? @map("verified_at")
+  expiresAt  DateTime? @map("expires_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  borrower   Borrower @relation(fields: [borrowerId], references: [id])
+  reviewedBy Staff?   @relation(fields: [reviewedById], references: [id])
+
+  @@index([borrowerId])
+  @@index([status])
+  @@index([documentNumberHash])
+  @@index([reviewedById])
+  @@map("kyc_verifications")
+}
+
+// ============================================================
+// LOAN PRODUCT
+// ============================================================
+
+model LoanProduct {
+  id String @id @default(uuid())
+
+  name        String
+  description String?
+
+  // ISO 4217 code, e.g. "USD". Snapshotted onto each Loan.
+  currency String @db.VarChar(3)
+
+  // Principal limits
+  minAmount Decimal @db.Decimal(15, 2)
+  maxAmount Decimal @db.Decimal(15, 2)
+
+  // Interest configuration
+  interestRate Decimal      @db.Decimal(5, 2)
+  interestType InterestType @map("interest_type")
+
+  // Term configuration
+  minTermValue Int      @map("min_term_value")
+  maxTermValue Int      @map("max_term_value")
+  termUnit     TermUnit @map("term_unit")
+
+  // Repayment frequency
+  repaymentFrequency RepaymentFrequency @map("repayment_frequency")
+
+  // Processing fee
+  processingFeeType   FeeType @default(FIXED) @map("processing_fee_type")
+  processingFeeAmount Decimal @default(0) @map("processing_fee_amount") @db.Decimal(15, 2)
+  processingFeeRate   Decimal @default(0) @map("processing_fee_rate") @db.Decimal(5, 2)
+
+  // Late fee
+  lateFeeType   LateFeeType @default(FIXED) @map("late_fee_type")
+  lateFeeAmount Decimal     @default(0) @map("late_fee_amount") @db.Decimal(15, 2)
+  lateFeeRate   Decimal     @default(0) @map("late_fee_rate") @db.Decimal(5, 2)
+
+  // Days after due date before late fees apply
+  gracePeriodDays Int @default(0) @map("grace_period_days")
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  loans Loan[]
+
+  @@index([isActive])
+  @@index([name])
+  @@map("loan_products")
+}
+
+// ============================================================
+// LOAN
+// ============================================================
+
+model Loan {
+  id String @id @default(uuid())
+
+  // Human-readable reference shown to borrowers/staff (e.g. LN-2026-000123).
+  // Generate in the service layer.
+  loanNumber String @unique @map("loan_number")
+
+  // Borrower
+  borrowerId String @map("borrower_id")
+
+  // Product used when the loan was created
+  productId String @map("product_id")
+
+  // Requested principal
+  amount   Decimal @db.Decimal(15, 2)
+  currency String  @db.VarChar(3)
+
+  purpose String
+  notes   String?
+
+  status LoanStatus @default(PENDING)
+
+  // ==========================================================
+  // SNAPSHOT OF PRODUCT TERMS
+  // These values MUST NOT change if the LoanProduct changes.
+  // ==========================================================
+
+  interestRate Decimal      @map("interest_rate") @db.Decimal(5, 2)
+  interestType InterestType @map("interest_type")
+
+  termValue Int      @map("term_value")
+  termUnit  TermUnit @map("term_unit")
+
+  numberOfInstallments Int @map("number_of_installments")
+
+  repaymentFrequency RepaymentFrequency @map("repayment_frequency")
+
+  // Processing fee snapshot
+  processingFeeType   FeeType @map("processing_fee_type")
+  processingFeeAmount Decimal @default(0) @map("processing_fee_amount") @db.Decimal(15, 2)
+  processingFeeRate   Decimal @default(0) @map("processing_fee_rate") @db.Decimal(5, 2)
+
+  // Late fee snapshot
+  lateFeeType   LateFeeType @map("late_fee_type")
+  lateFeeAmount Decimal     @default(0) @map("late_fee_amount") @db.Decimal(15, 2)
+  lateFeeRate   Decimal     @default(0) @map("late_fee_rate") @db.Decimal(5, 2)
+
+  gracePeriodDays Int @default(0) @map("grace_period_days")
+
+  // ==========================================================
+  // FINANCIAL TOTALS
+  // ==========================================================
+
+  totalInterest Decimal @default(0) @map("total_interest") @db.Decimal(15, 2)
+  totalFees     Decimal @default(0) @map("total_fees") @db.Decimal(15, 2)
+  totalPayable  Decimal @default(0) @map("total_payable") @db.Decimal(15, 2)
+
+  // ==========================================================
+  // LIFECYCLE (staff decisions)
+  // Full transition history is in LoanStatusHistory.
+  // ==========================================================
+
+  rejectionReason String?   @map("rejection_reason")
+  rejectedAt      DateTime? @map("rejected_at")
+  rejectedById    String?   @map("rejected_by_id")
+
+  approvedAt   DateTime? @map("approved_at")
+  approvedById String?   @map("approved_by_id")
+
+  disbursedAt   DateTime? @map("disbursed_at")
+  disbursedById String?   @map("disbursed_by_id")
+
+  firstPaymentDueAt DateTime? @map("first_payment_due_at")
+  maturityDate      DateTime? @map("maturity_date")
+  closedAt          DateTime? @map("closed_at")
+
+  // Optimistic concurrency control
+  version Int @default(0)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // ==========================================================
+  // RELATIONS
+  // ==========================================================
+
+  borrower Borrower    @relation(fields: [borrowerId], references: [id])
+  product  LoanProduct @relation(fields: [productId], references: [id])
+
+  approvedBy  Staff? @relation("LoanApprovedBy", fields: [approvedById], references: [id])
+  rejectedBy  Staff? @relation("LoanRejectedBy", fields: [rejectedById], references: [id])
+  disbursedBy Staff? @relation("LoanDisbursedBy", fields: [disbursedById], references: [id])
+
+  repayments    RepaymentSchedule[]
+  transactions  Transaction[]
+  feedback      Feedback[]
+  statusHistory LoanStatusHistory[]
+
+  @@index([borrowerId])
+  @@index([productId])
+  @@index([status])
+  @@index([approvedById])
+  @@index([rejectedById])
+  @@index([disbursedById])
+  @@index([firstPaymentDueAt])
+  @@index([maturityDate])
+  @@map("loans")
+}
+
+// ============================================================
+// LOAN STATUS HISTORY
+// Every status transition: who/what did it, and why.
+// ============================================================
+
+model LoanStatusHistory {
+  id String @id @default(uuid())
+
+  loanId String @map("loan_id")
+
+  // null for the very first row (loan creation)
+  fromStatus LoanStatus? @map("from_status")
+  toStatus   LoanStatus  @map("to_status")
+
+  actorType    ActorType @map("actor_type")
+  // Set only when actorType = STAFF. For BORROWER, use Loan.borrowerId.
+  actorStaffId String?   @map("actor_staff_id")
+
+  reason String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  loan       Loan   @relation(fields: [loanId], references: [id])
+  actorStaff Staff? @relation(fields: [actorStaffId], references: [id])
+
+  @@index([loanId, createdAt])
+  @@index([actorStaffId])
+  @@map("loan_status_history")
+}
+
+// ============================================================
+// REPAYMENT SCHEDULE
+// ============================================================
+
+model RepaymentSchedule {
+  id                String   @id @default(uuid())
+  loanId            String   @map("loan_id")
+  installmentNumber Int      @map("installment_number")
+  dueDate           DateTime @map("due_date")
+
+  principalAmount Decimal @map("principal_amount") @db.Decimal(15, 2)
+  interestAmount  Decimal @map("interest_amount") @db.Decimal(15, 2)
+  feeAmount       Decimal @default(0) @map("fee_amount") @db.Decimal(15, 2)
+
+  // NOTE: a single penalty column means one penalty per installment.
+  // If penalties can accrue repeatedly, move them to their own table.
+  penaltyAmount     Decimal   @default(0) @map("penalty_amount") @db.Decimal(15, 2)
+  penaltyAssessedAt DateTime? @map("penalty_assessed_at")
+
+  baseAmountDue Decimal @map("base_amount_due") @db.Decimal(15, 2)
+  amountDue     Decimal @map("amount_due") @db.Decimal(15, 2)
+
+  // Derived from PaymentAllocation. MUST be updated in the same
+  // DB transaction as the allocation, or they will drift.
+  amountPaid    Decimal @default(0) @map("amount_paid") @db.Decimal(15, 2)
+  principalPaid Decimal @default(0) @map("principal_paid") @db.Decimal(15, 2)
+  interestPaid  Decimal @default(0) @map("interest_paid") @db.Decimal(15, 2)
+  feePaid       Decimal @default(0) @map("fee_paid") @db.Decimal(15, 2)
+  penaltyPaid   Decimal @default(0) @map("penalty_paid") @db.Decimal(15, 2)
+
+  remainingBalance Decimal @map("remaining_balance") @db.Decimal(15, 2)
+
+  status InstallmentStatus @default(PENDING)
+  paidAt DateTime?         @map("paid_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  loan        Loan                @relation(fields: [loanId], references: [id])
+  allocations PaymentAllocation[]
+
+  @@unique([loanId, installmentNumber])
+  @@index([loanId])
+  @@index([dueDate])
+  @@index([status])
+  @@index([loanId, status])
+  @@map("repayment_schedules")
+}
+
+// ============================================================
+// TRANSACTION
+// ============================================================
+
+model Transaction {
+  id String @id @default(uuid())
+
+  loanId String @map("loan_id")
+
+  type   TransactionType
+  status TransactionStatus @default(PENDING)
+
+  // Total monetary value of the transaction
+  amount Decimal @db.Decimal(15, 2)
+
+  // Internal/reference number
+  reference String @unique
+
+  // External provider reference
+  providerRef String? @map("provider_ref")
+
+  // Who/what initiated it:
+  //   BORROWER = borrower paid via the app
+  //   STAFF    = staff recorded it (e.g. cash repayment, disbursement)
+  //   SYSTEM   = webhook, cron-assessed penalty, etc.
+  initiatedByType    ActorType @map("initiated_by_type")
+  initiatedByStaffId String?   @map("initiated_by_staff_id")
+
+  // ==========================================================
+  // TRANSACTION BREAKDOWN (fast reporting)
+  // Detailed allocation is stored in PaymentAllocation.
+  // ==========================================================
+
+  principalAmount Decimal? @map("principal_amount") @db.Decimal(15, 2)
+  interestAmount  Decimal? @map("interest_amount") @db.Decimal(15, 2)
+  feeAmount       Decimal? @map("fee_amount") @db.Decimal(15, 2)
+  penaltyAmount   Decimal? @map("penalty_amount") @db.Decimal(15, 2)
+
+  // ==========================================================
+  // IDEMPOTENCY
+  // ==========================================================
+
+  idempotencyKey String? @unique @map("idempotency_key")
+
+  // Provider/payment metadata
+  metadata Json?
+
+  // When the provider confirmed (SUCCESS) the transaction
+  processedAt DateTime? @map("processed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  loan        Loan   @relation(fields: [loanId], references: [id])
+  initiatedBy Staff? @relation(fields: [initiatedByStaffId], references: [id])
+
+  allocations PaymentAllocation[]
+
+  @@index([loanId])
+  @@index([type])
+  @@index([status])
+  @@index([providerRef])
+  @@index([initiatedByStaffId])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+// ============================================================
+// PAYMENT ALLOCATION
+// ============================================================
+
+model PaymentAllocation {
+  id String @id @default(uuid())
+
+  transactionId String @map("transaction_id")
+  scheduleId    String @map("schedule_id")
+
+  // Amount allocated toward each component
+  principalAmount Decimal @default(0) @map("principal_amount") @db.Decimal(15, 2)
+  interestAmount  Decimal @default(0) @map("interest_amount") @db.Decimal(15, 2)
+  feeAmount       Decimal @default(0) @map("fee_amount") @db.Decimal(15, 2)
+  penaltyAmount   Decimal @default(0) @map("penalty_amount") @db.Decimal(15, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  transaction Transaction       @relation(fields: [transactionId], references: [id])
+  schedule    RepaymentSchedule @relation(fields: [scheduleId], references: [id])
+
+  // Prevent the same transaction from creating
+  // multiple allocations against the same installment.
+  @@unique([transactionId, scheduleId])
+  @@index([transactionId])
+  @@index([scheduleId])
+  @@map("payment_allocations")
+}
+
+// ============================================================
+// AUDIT LOG
+// Polymorphic actor on purpose: audit rows must survive any change
+// to user tables, and SYSTEM actions have no user row at all.
+//   actorType = STAFF/BORROWER -> actorId is that user's id (no FK)
+//   actorType = SYSTEM         -> actorId is null
+// ============================================================
+
+model AuditLog {
+  id String @id @default(uuid())
+
+  actorType ActorType @map("actor_type")
+  actorId   String?   @map("actor_id")
+
+  action String
+
+  entityType String @map("entity_type")
+  entityId   String @map("entity_id")
+
+  beforeState Json? @map("before_state")
+  afterState  Json? @map("after_state")
+
+  ipAddress String? @map("ip_address")
+
+  timestamp DateTime @default(now())
+
+  @@index([actorType, actorId])
+  @@index([entityType, entityId])
+  @@index([timestamp])
+  @@map("audit_logs")
+}
+
+// ============================================================
+// FEEDBACK (borrowers only)
+// ============================================================
+
+model Feedback {
+  id String @id @default(uuid())
+
+  borrowerId String  @map("borrower_id")
+  loanId     String? @map("loan_id")
+
+  rating  Int
+  comment String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  borrower Borrower @relation(fields: [borrowerId], references: [id])
+  loan     Loan?    @relation(fields: [loanId], references: [id])
+
+  @@index([borrowerId])
+  @@index([loanId])
+  @@map("feedback")
+}
+
+// ============================================================
+// NOTIFICATION
+// Recipient is a borrower OR a staff member. Exactly ONE of
+// borrowerId / staffId must be set -> CHECK constraint (raw SQL).
+// Real FKs here because recipients are real rows.
+// ============================================================
+
+model Notification {
+  id String @id @default(uuid())
+
+  borrowerId String? @map("borrower_id")
+  staffId    String? @map("staff_id")
+
+  type    NotificationType
+  title   String
+  message String
+  data    Json?
+
+  idempotencyKey String? @unique @map("idempotency_key")
+
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  borrower Borrower? @relation(fields: [borrowerId], references: [id], onDelete: Cascade)
+  staff    Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([borrowerId, createdAt])
+  @@index([borrowerId, readAt])
+  @@index([staffId, createdAt])
+  @@index([staffId, readAt])
+  @@map("notifications")
+}

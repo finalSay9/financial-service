@@ -1,34 +1,30 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  HttpStatus,
+  Get,
+  Param,
+  Query,
+  UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  SetMetadata,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { BorrowerService } from './borrower.service.js';
-import { CreateBorrowerDto } from './dto/create-borrower.dto.js';
-import { UpdateBorrowerDto } from './dto/update-borrower.dto.js';
+import { RegisterBorrowerDto } from '../auth/dto/create-borrower-auth.dto.js';
+
 
 @Controller('borrower')
 export class BorrowerController {
   constructor(private readonly borrowerService: BorrowerService) {}
 
-  @Post()
-  create(@Body() createBorrowerDto: CreateBorrowerDto) {
-    return this.borrowerService.create(createBorrowerDto);
+  /**register a borrower */
+  @Post('register')
+  async register_borrower(@Body() registerDto: RegisterBorrowerDto){
+    return await this.borrowerService.createBorrower(registerDto)
   }
 
-  @Get()
-  findAll() {
-    return this.borrowerService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.borrowerService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateBorrowerDto: UpdateBorrowerDto) {
-    return this.borrowerService.update(+id, updateBorrowerDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.borrowerService.remove(+id);
-  }
 }
