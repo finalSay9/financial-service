@@ -1,26 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { CreateBorrowerDto } from './dto/create-borrower.dto.js';
-import { UpdateBorrowerDto } from './dto/update-borrower.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { RegisterBorrowerDto } from '../auth/dto/create-borrower-auth.dto.js';
 
 @Injectable()
 export class BorrowerService {
-  create(createBorrowerDto: CreateBorrowerDto) {
-    return 'This action adds a new borrower';
-  }
 
-  findAll() {
-    return `This action returns all borrower`;
-  }
+  constructor(private readonly prisma: PrismaService){}
 
-  findOne(id: number) {
-    return `This action returns a #${id} borrower`;
+  /**creating borrower */
+  async createBorrower(registerDto: RegisterBorrowerDto){
+    const clause: {
+      email?: string,
+      phone:
+    }
   }
-
-  update(id: number, updateBorrowerDto: UpdateBorrowerDto) {
-    return `This action updates a #${id} borrower`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} borrower`;
-  }
+ 
 }
