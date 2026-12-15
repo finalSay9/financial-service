@@ -16,7 +16,7 @@ import {
   PASSWORD_MESSAGE,
   PASSWORD_REGEX,
   Trim,
-} from '../../common/validattion.helpers.js'
+} from '../../common/validation.helpers.js'
 
 /**
  * Borrowers self-register with a phone number.
