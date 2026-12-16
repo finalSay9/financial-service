@@ -63,5 +63,23 @@ export class BorrowerService {
     }
 
   }
+
+
+  async login(user: any) {
+    // FIXED: Used the user ID for 'sub'.... and NOT passwords in the payload
+    const payload = { phone: user.phone, sub: user.id };
+
+   return {
+     message: 'Login successful',
+     access_token: await this.jwtService.signAsync(payload),
+     data: {
+       id: user.id,
+       name: user.name,
+       phone: user.phone,
+       email: user.email,
+       role: user.role,
+     },
+   };
+  }
  
 }

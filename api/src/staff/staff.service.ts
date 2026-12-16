@@ -53,10 +53,8 @@ export class StaffService {
     private readonly config: ConfigService,
   ) {}
 
-  // ==========================================================
-  // CREATE (super admin registers a staff member)
-  // ==========================================================
 
+/**super admin creating staff  */
   async create(dto: CreateStaffDto, actor: ActorContext) {
     await this.requireSuperAdmin(actor.staffId);
     this.assertCompanyEmail(dto.email);
