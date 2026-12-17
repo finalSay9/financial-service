@@ -300,7 +300,7 @@ export class StaffService {
 
   private assertCompanyEmail(email: string): void {
     const domain = this.config.get<string>('COMPANY_EMAIL_DOMAIN')?.toLowerCase();
-    if (domain && !email.endsWith(`@${domain}`)) {
+    if (domain && !email.endsWith(`${domain}`)) {
       throw new BadRequestException(`Staff email must be a @${domain} address`);
     }
   }

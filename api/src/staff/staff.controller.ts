@@ -7,7 +7,6 @@ import { ChangePasswordDto } from '../auth/dto/change-password.dto.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { StaffJwtAuthGuard } from '../auth/staff-jwt-auth.guard.js';
 import { AllowWhilePasswordChangeRequired } from '../common/decorators/allow-password-change.decorator.js';
-//import { AuthenticatedStaff, CurrentStaff } from '../common/decorators/current-staff.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { CreateStaffDto } from  '../staff/dto/create-staff.dto.js';
 import { ListStaffQueryDto } from '../staff/dto/list-staff-query.dto.js';
@@ -16,7 +15,7 @@ import { StaffService } from '../staff/staff.service.js';
 import { type AuthenticatedStaff, CurrentStaff } from '../common/decorators/current-staff.decorator.js';
 
 @ApiTags('Staff')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @Controller('staff')
 @UseGuards(StaffJwtAuthGuard, RolesGuard) // order matters: authenticate, then authorize
 export class StaffController {
@@ -25,6 +24,7 @@ export class StaffController {
   // ---------- Any logged-in staff member ----------
   // Declared BEFORE ':id' routes so "me" is not parsed as an id.
 
+  
   @Get('me')
   @AllowWhilePasswordChangeRequired()
   me(@CurrentStaff() staff: AuthenticatedStaff) {
@@ -44,6 +44,7 @@ export class StaffController {
 
   // ---------- Super admin only ----------
 
+  @ApiBearerAuth()
   @Post()
   @Roles(StaffRole.SUPER_ADMIN)
   @Header('Cache-Control', 'no-store') // the response contains a temporary password
