@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { StaffRole } from '../../prisma/generated/prisma/index.js';
+import { StaffRole } from '../generated/prisma/index.js';
 import { ROLES_KEY } from '../common/decorators/roles.decorator.js';
 
 /** Run AFTER StaffJwtAuthGuard. Routes without @Roles() only need to be logged in. */

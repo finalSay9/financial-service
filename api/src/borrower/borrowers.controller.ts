@@ -1,12 +1,14 @@
 import { Body, Controller, Get, HttpCode, Ip, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { BorrowerJwtAuthGuard } from '../auth/borrower-jwt-auth.guard';
-import { ChangePasswordDto } from '../auth/dto/change-password.dto';
-import { CurrentBorrower, type AuthenticatedBorrower } from '../common/decorators/current-borrower.decorator';
-import { BorrowersService } from './borrowers.service';
-import { SubmitKycDto } from './dto/submit-kyc.dto';
-import { UpdateBorrowerProfileDto } from './dto/update-borrower-profile.dto';
-import { KycService } from './kyc.service';
+
+import { ChangePasswordDto } from '../auth/dto/change-password.dto.js';
+
+import { BorrowersService } from './borrowers.service.js';
+import { SubmitKycDto } from './dto/submit-kyc.dto.js';
+import { UpdateBorrowerProfileDto } from './dto/update-borrower-profile.dto.js';
+import { KycService } from './kyc.service.js';
+import { BorrowerJwtAuthGuard } from '../auth/borrower-jwt-auth.guard.js';
+import { type AuthenticatedBorrower, CurrentBorrower } from '../common/decorators/current-borrower.decorator.js';
 
 /** Everything here acts on the logged-in borrower only: there is no :id in these routes. */
 @ApiTags('Borrower (self)')

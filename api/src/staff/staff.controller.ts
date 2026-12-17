@@ -2,7 +2,7 @@ import {
   Body, Controller, Get, Header, HttpCode, Ip, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { StaffRole } from '../../prisma/generated/prisma/index.js';
+import { StaffRole } from '../generated/prisma/index.js';
 import { ChangePasswordDto } from '../auth/dto/change-password.dto.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { StaffJwtAuthGuard } from '../auth/staff-jwt-auth.guard.js';

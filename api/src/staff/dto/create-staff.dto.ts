@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 // Adjust this path to wherever your Prisma client is generated.
-import { StaffRole } from '../../../prisma/generated/prisma/client.js';
+import { StaffRole } from '../../generated/prisma/client.js';
 import {
   E164_REGEX,
   NormalizeEmail,

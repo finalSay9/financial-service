@@ -1,4 +1,4 @@
-import { ActorType, Prisma } from '../../prisma/generated/prisma';
+import { ActorType, Prisma } from '../generated/prisma/index.js';
 
 export interface AuditEntry {
   actorType: ActorType;
