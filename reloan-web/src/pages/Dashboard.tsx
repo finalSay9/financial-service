@@ -1,17 +1,19 @@
 import { AlertTriangle, ArrowUpRight, Banknote, Percent, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import { loans, weeklyCollections } from '../data/mock';
 import { money, shortDate } from '../lib/format';
 
 export default function Dashboard() {
+  const { staff } = useAuth();
   const max = Math.max(...weeklyCollections.map((w) => w.value));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Good morning</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">Welcome back{staff ? `, ${staff.name.split(' ')[0]}` : ''}</h1>
         <p className="text-ink-soft">Here is where the portfolio stands today.</p>
       </div>
 

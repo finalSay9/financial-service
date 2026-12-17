@@ -6,7 +6,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { AuthService } from './auth.service.js';
 
 
-@Controller('auth')
+@Controller('auth/staff')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
