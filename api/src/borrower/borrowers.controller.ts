@@ -1,0 +1,47 @@
+import { Body, Controller, Get, HttpCode, Ip, Patch, Post, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { BorrowerJwtAuthGuard } from '../auth/borrower-jwt-auth.guard';
+import { ChangePasswordDto } from '../auth/dto/change-password.dto';
+import { CurrentBorrower, type AuthenticatedBorrower } from '../common/decorators/current-borrower.decorator';
+import { BorrowersService } from './borrowers.service';
+import { SubmitKycDto } from './dto/submit-kyc.dto';
+import { UpdateBorrowerProfileDto } from './dto/update-borrower-profile.dto';
+import { KycService } from './kyc.service';
+
+/** Everything here acts on the logged-in borrower only: there is no :id in these routes. */
+@ApiTags('Borrower (self)')
+@ApiBearerAuth('borrower-token')
+@Controller('borrowers/me')
+@UseGuards(BorrowerJwtAuthGuard)
+export class BorrowersController {
+  constructor(
+    private readonly borrowers: BorrowersService,
+    private readonly kyc: KycService,
+  ) {}
+
+  @Get()
+  me(@CurrentBorrower() b: AuthenticatedBorrower) {
+    return this.borrowers.getMe(b.id);
+  }
+
+  @Patch()
+  update(@Body() dto: UpdateBorrowerProfileDto, @CurrentBorrower() b: AuthenticatedBorrower, @Ip() ip: string) {
+    return this.borrowers.updateMe(b.id, dto, ip);
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  changePassword(@Body() dto: ChangePasswordDto, @CurrentBorrower() b: AuthenticatedBorrower, @Ip() ip: string) {
+    return this.borrowers.changePassword(b.id, dto, ip);
+  }
+
+  @Post('kyc')
+  submitKyc(@Body() dto: SubmitKycDto, @CurrentBorrower() b: AuthenticatedBorrower, @Ip() ip: string) {
+    return this.kyc.submit(b.id, dto, ip);
+  }
+
+  @Get('kyc')
+  kycHistory(@CurrentBorrower() b: AuthenticatedBorrower) {
+    return this.kyc.myHistory(b.id);
+  }
+}
