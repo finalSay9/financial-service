@@ -8,7 +8,7 @@ export default function LoanCard({ loan }: { loan: Loan }) {
   const bad = loan.status === 'DEFAULTED';
 
   return (
-    <article className="group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition hover:shadow-lg">
+    <article className="group card-sky rounded-3xl p-5 shadow-sm ring-1 ring-brand-200/60 transition hover:shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="num text-xs text-ink-soft">{loan.loanNumber}</p>
@@ -27,7 +27,7 @@ export default function LoanCard({ loan }: { loan: Loan }) {
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-mist">
           <div
-            className={`h-full rounded-full ${bad ? 'bg-coral-500' : 'bg-gradient-to-r from-pine-500 to-sun-400'}`}
+            className={`h-full rounded-full ${bad ? 'bg-coral-500' : 'bg-gradient-to-r from-brand-400 to-brand-600'}`}
             style={{ width: `${pct}%` }}
           />
         </div>

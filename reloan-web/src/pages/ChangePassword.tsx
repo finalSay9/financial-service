@@ -32,7 +32,7 @@ export default function ChangePassword() {
 
   return (
     <div className="grid min-h-screen place-items-center bg-mist p-6">
-      <form onSubmit={onSubmit} className="w-full max-w-md space-y-5 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5">
+      <form onSubmit={onSubmit} className="w-full max-w-md space-y-5 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-brand-200/60">
         <div>
           <h1 className="font-display text-2xl font-bold">
             {mustChangePassword ? 'Set a new password' : 'Change password'}
@@ -53,7 +53,7 @@ export default function ChangePassword() {
           {passwordRules.map((r) => {
             const ok = r.test(next);
             return (
-              <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-pine-600' : 'text-ink-soft'}`}>
+              <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-600' : 'text-ink-soft'}`}>
                 {ok ? <Check size={14} /> : <Circle size={14} />} {r.label}
               </li>
             );
@@ -65,7 +65,7 @@ export default function ChangePassword() {
         {current && next === current && <p className="-mt-3 text-xs text-coral-600">The new password must differ from the current one.</p>}
 
         <button disabled={!canSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-pine-800 py-3 font-semibold text-white transition hover:bg-pine-900 disabled:opacity-40">
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-40">
           {busy && <Loader2 size={16} className="animate-spin" />} Update password
         </button>
 
@@ -85,7 +85,7 @@ function PasswordInput({ label, value, onChange, autoComplete }: {
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       <input type="password" required value={value} autoComplete={autoComplete} onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-2xl border-0 bg-mist px-4 py-3 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-pine-500" />
+        className="w-full rounded-2xl border-0 bg-mist px-4 py-3 text-sm ring-1 ring-brand-200 focus:ring-2 focus:ring-brand-500" />
     </label>
   );
 }

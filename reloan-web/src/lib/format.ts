@@ -5,3 +5,6 @@ export const money = (n: number) =>
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en', { day: 'numeric', month: 'short' });
+
+export const dateTime = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) : 'Never';

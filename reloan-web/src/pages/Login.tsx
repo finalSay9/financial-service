@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type InputHTMLAttributes } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../lib/api';
@@ -35,22 +35,22 @@ export default function Login() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-pine-800 via-pine-900 to-pine-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -bottom-24 -left-16 size-96 rounded-full bg-sun-400/20 blur-3xl" />
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute -bottom-24 -left-16 size-96 rounded-full bg-white/25 blur-3xl" />
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-sun-400 font-display text-lg font-bold text-pine-950">R</span>
+          <span className="grid size-10 place-items-center rounded-2xl bg-brand-500 font-display text-lg font-bold text-white">R</span>
           <span className="font-display text-xl font-bold">Reloan</span>
         </div>
         <div className="relative max-w-md">
           <h1 className="font-display text-5xl font-bold leading-tight tracking-tight">Lending that stays clear from application to final payment.</h1>
-          <div className="mt-10 w-72 rotate-[-4deg] rounded-3xl bg-gradient-to-br from-sun-300 to-sun-500 p-5 text-pine-950 shadow-2xl">
+          <div className="mt-10 w-72 rotate-[-4deg] rounded-3xl bg-white p-5 text-brand-900 shadow-2xl">
             <p className="text-xs font-semibold opacity-70">Next installment</p>
             <p className="num mt-1 font-display text-3xl font-bold">$214</p>
-            <div className="mt-4 h-2 rounded-full bg-pine-950/15"><div className="h-full w-2/3 rounded-full bg-pine-900" /></div>
+            <div className="mt-4 h-2 rounded-full bg-brand-950/15"><div className="h-full w-2/3 rounded-full bg-brand-900" /></div>
             <p className="mt-2 text-xs opacity-70">8 of 12 installments paid</p>
           </div>
         </div>
-        <p className="relative text-sm text-pine-200">Fair terms, visible schedules, no surprises.</p>
+        <p className="relative text-sm text-brand-100">Fair terms, visible schedules, no surprises.</p>
       </div>
 
       <div className="grid place-items-center p-6">
@@ -60,15 +60,13 @@ export default function Login() {
             <p className="text-ink-soft">Use your company email.</p>
           </div>
 
-          <div className="grid grid-cols-2 rounded-2xl bg-white p-1 ring-1 ring-black/5">
-            <button type="button" disabled title="Arrives with the borrower API" className="rounded-xl py-2 text-sm font-semibold text-ink-soft/50">
-              Borrower <span className="ml-1 text-[10px] uppercase">soon</span>
-            </button>
-            <button type="button" className="rounded-xl bg-pine-800 py-2 text-sm font-semibold text-white">Staff</button>
+          <div className="grid grid-cols-2 rounded-2xl bg-white p-1 ring-1 ring-brand-200/60">
+            <Link to="/portal/login" className="rounded-xl py-2 text-center text-sm font-semibold text-ink-soft hover:text-ink">Borrower</Link>
+            <button type="button" className="rounded-xl bg-brand-600 py-2 text-sm font-semibold text-white">Staff</button>
           </div>
 
           {state?.notice && (
-            <p role="status" className="rounded-2xl bg-pine-100 px-4 py-3 text-sm text-pine-800">{state.notice}</p>
+            <p role="status" className="rounded-2xl bg-brand-100 px-4 py-3 text-sm text-brand-800">{state.notice}</p>
           )}
           {error && (
             <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>
@@ -80,7 +78,7 @@ export default function Login() {
             value={password} onChange={(e) => setPassword(e.target.value)} />
 
           <button disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sun-400 py-3 font-semibold text-pine-950 transition hover:bg-sun-300 disabled:opacity-60">
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60">
             {busy && <Loader2 size={16} className="animate-spin" />} Sign in
           </button>
         </form>
@@ -94,7 +92,7 @@ function Field({ label, ...props }: { label: string } & InputHTMLAttributes<HTML
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       <input required {...props}
-        className="w-full rounded-2xl border-0 bg-white px-4 py-3 text-sm shadow-sm ring-1 ring-black/10 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-pine-500" />
+        className="w-full rounded-2xl border-0 bg-white px-4 py-3 text-sm shadow-sm ring-1 ring-brand-200 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-brand-500" />
     </label>
   );
 }

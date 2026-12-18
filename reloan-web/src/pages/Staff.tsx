@@ -73,24 +73,24 @@ export default function StaffPage() {
           <p className="text-ink-soft">{data ? `${data.total} team members` : 'Loading team…'}</p>
         </div>
         <button onClick={() => setModal({ mode: 'create' })}
-          className="inline-flex items-center gap-2 rounded-full bg-pine-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-pine-900">
+          className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
           <Plus size={16} /> Add staff
         </button>
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex min-w-60 flex-1 items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-black/5">
+        <label className="flex min-w-60 flex-1 items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-brand-200/60">
           <Search size={16} className="text-ink-soft" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or email"
             className="w-full bg-transparent text-sm outline-none" />
         </label>
         <select aria-label="Filter by role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}
-          className="rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-black/5">
+          className="rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-brand-200/60">
           <option value="">All roles</option>
           {[...ASSIGNABLE, 'SUPER_ADMIN'].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
         </select>
         <select aria-label="Filter by status" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }}
-          className="rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-black/5">
+          className="rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-brand-200/60">
           <option value="">Any status</option>
           <option value="true">Active</option>
           <option value="false">Inactive</option>
@@ -100,17 +100,17 @@ export default function StaffPage() {
       {error && <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>}
 
       {loading && !data ? (
-        <div className="grid place-items-center py-16 text-pine-600"><Loader2 className="animate-spin" /></div>
+        <div className="grid place-items-center py-16 text-brand-600"><Loader2 className="animate-spin" /></div>
       ) : data && data.items.length === 0 ? (
-        <p className="rounded-3xl bg-white p-10 text-center text-ink-soft">No staff match these filters.</p>
+        <p className="card-sky rounded-3xl p-10 text-center text-ink-soft">No staff match these filters.</p>
       ) : (
         <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
           {data?.items.map((s) => {
             const locked = s.role === 'SUPER_ADMIN' || s.id === me?.id; // the API forbids acting on these
             return (
-              <article key={s.id} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+              <article key={s.id} className="card-sky rounded-3xl p-5 shadow-sm ring-1 ring-brand-200/60">
                 <div className="flex items-start gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-pine-500 to-sun-400 font-display font-bold text-white">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 font-display font-bold text-white">
                     {s.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -142,9 +142,9 @@ export default function StaffPage() {
 
       {data && data.totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 text-sm">
-          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="rounded-full bg-white px-4 py-2 ring-1 ring-black/5 disabled:opacity-40">Previous</button>
+          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="rounded-full bg-white px-4 py-2 ring-1 ring-brand-200/60 disabled:opacity-40">Previous</button>
           <span className="num text-ink-soft">Page {data.page} of {data.totalPages}</span>
-          <button disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)} className="rounded-full bg-white px-4 py-2 ring-1 ring-black/5 disabled:opacity-40">Next</button>
+          <button disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)} className="rounded-full bg-white px-4 py-2 ring-1 ring-brand-200/60 disabled:opacity-40">Next</button>
         </div>
       )}
 
@@ -168,11 +168,11 @@ export default function StaffPage() {
           <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3">
             <code className="num select-all break-all text-lg font-semibold">{secret.password}</code>
             <button aria-label="Copy password" onClick={() => void navigator.clipboard.writeText(secret.password)}
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-black/10 hover:bg-pine-50">
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-brand-200 hover:bg-brand-50">
               <Copy size={16} />
             </button>
           </div>
-          <button onClick={() => setSecret(null)} className="mt-5 w-full rounded-2xl bg-pine-800 py-2.5 font-semibold text-white hover:bg-pine-900">Done</button>
+          <button onClick={() => setSecret(null)} className="mt-5 w-full rounded-2xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700">Done</button>
         </Modal>
       )}
     </div>
@@ -182,7 +182,7 @@ export default function StaffPage() {
 function IconBtn({ label, onClick, danger, children }: { label: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) {
   return (
     <button onClick={onClick} title={label} aria-label={label}
-      className={`grid size-9 place-items-center rounded-xl ring-1 ring-black/10 transition ${danger ? 'text-coral-600 hover:bg-coral-100' : 'hover:bg-pine-50'}`}>
+      className={`grid size-9 place-items-center rounded-xl ring-1 ring-brand-200 transition ${danger ? 'text-coral-600 hover:bg-coral-100' : 'hover:bg-brand-50'}`}>
       {children}
     </button>
   );
@@ -226,7 +226,7 @@ function StaffForm({ state, onClose, onDone }: {
     }
   }
 
-  const input = 'w-full rounded-2xl border-0 bg-mist px-4 py-2.5 text-sm ring-1 ring-black/10 focus:ring-2 focus:ring-pine-500 disabled:opacity-60';
+  const input = 'w-full rounded-2xl border-0 bg-mist px-4 py-2.5 text-sm ring-1 ring-brand-200 focus:ring-2 focus:ring-brand-500 disabled:opacity-60';
 
   return (
     <Modal title={editing ? 'Edit staff member' : 'Add staff member'} onClose={onClose}>
@@ -247,7 +247,7 @@ function StaffForm({ state, onClose, onDone }: {
           </select>
         </label>
         {!editing && <p className="text-xs text-ink-soft">A temporary password is generated. The person must change it at first sign in.</p>}
-        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-pine-800 py-2.5 font-semibold text-white hover:bg-pine-900 disabled:opacity-60">
+        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
           {busy && <Loader2 size={16} className="animate-spin" />} {editing ? 'Save changes' : 'Create staff member'}
         </button>
       </form>
