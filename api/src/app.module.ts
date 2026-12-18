@@ -8,6 +8,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { resolve } from 'path';
+import { LoanModule } from './loan/loan.module.js';
+import { LoanProductsModule } from './loan-products/loan-products.module.js';
 
 @Module({
   imports: [
@@ -19,7 +21,7 @@ import { resolve } from 'path';
     PrismaModule,
     AuthModule, 
     StaffModule, 
-    BorrowersModule],
+    BorrowersModule, LoanModule, LoanProductsModule],
   controllers: [AppController],
   providers: [AppService],
 })
