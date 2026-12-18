@@ -42,4 +42,78 @@ export class CreateLoanProductDto {
   @Min(0.01)
   maxAmount: number
 
+  @Type(() => Number)
+  @IsNumber({maxDecimalPlaces: 2})
+  @Min(0)
+  @Max(999.99)
+  interestRate: number;
+
+  @IsEnum(InterestType)
+  intrestType: InterestType;
+
+  // Term configuration
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  minTermValue: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  maxTermValue: number;
+
+  @IsEnum(TermUnit)
+  termUnit: TermUnit;
+
+  // Repayment frequency
+  @IsEnum(RepaymentFrequency)
+  repaymentFrequency: RepaymentFrequency;
+
+  // Processing fee (optional in DTO since Prisma has defaults)
+  @IsOptional()
+  @IsEnum(FeeType)
+  processingFeeType?: FeeType;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  processingFeeAmount?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  processingFeeRate?: number;
+
+  // Late fee (optional in DTO since Prisma has defaults)
+  @IsOptional()
+  @IsEnum(LateFeeType)
+  lateFeeType?: LateFeeType;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  lateFeeAmount?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  lateFeeRate?: number;
+
+  // Grace period
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  gracePeriodDays?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
 }
