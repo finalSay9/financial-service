@@ -1,0 +1,128 @@
+import Decimal from 'decimal.js';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ActorType, LoanStatus, NotificationType, Prisma } from '../generated/prisma';
+import { LoanQuote, LoanTerms } from './loan-calculator';
+
+/** A borrower may hold only ONE loan in these states at a time. */
+export const OPEN_STATUSES: LoanStatus[] = [
+  LoanStatus.PENDING, LoanStatus.UNDER_REVIEW, LoanStatus.APPROVED, LoanStatus.DISBURSED,
+];
+export const UNPAID_INSTALLMENT = ['PENDING', 'PARTIALLY_PAID', 'OVERDUE'] as const;
+
+export const d = (v: { toString(): string } | string | number) => new Decimal(v.toString());
+export const money = (v: Decimal) => v.toFixed(2);
+
+export function todayUtc(): Date {
+  const n = new Date();
+  return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()));
+}
+
+/** Rebuild the calculator input from a loan's own snapshot (never from the live product). */
+export function termsFromLoan(l: {
+  amount: Prisma.Decimal; interestRate: Prisma.Decimal; interestType: LoanTerms['interestType'];
+  termValue: number; termUnit: LoanTerms['termUnit']; repaymentFrequency: LoanTerms['repaymentFrequency'];
+  processingFeeType: LoanTerms['processingFeeType']; processingFeeAmount: Prisma.Decimal; processingFeeRate: Prisma.Decimal;
+}): LoanTerms {
+  return {
+    principal: d(l.amount), interestRate: d(l.interestRate), interestType: l.interestType,
+    termValue: l.termValue, termUnit: l.termUnit, repaymentFrequency: l.repaymentFrequency,
+    processingFeeType: l.processingFeeType, processingFeeAmount: d(l.processingFeeAmount), processingFeeRate: d(l.processingFeeRate),
+  };
+}
+
+/** JSON-friendly quote: money as "123.45" strings, dates as ISO. */
+export function quoteView(q: LoanQuote) {
+  return {
+    numberOfInstallments: q.numberOfInstallments,
+    processingFee: money(q.processingFee),
+    totalInterest: money(q.totalInterest),
+    totalFees: money(q.totalFees),
+    totalPayable: money(q.totalPayable),
+    installments: q.installments.map((i) => ({
+      installmentNumber: i.installmentNumber, dueDate: i.dueDate.toISOString(),
+      principal: money(i.principal), interest: money(i.interest), fee: money(i.fee), total: money(i.total),
+    })),
+  };
+}
+
+export function summarizeSchedule(rows: { installmentNumber: number; dueDate: Date; amountDue: Prisma.Decimal; amountPaid: Prisma.Decimal }[]) {
+  let paid = new Decimal(0);
+  let outstanding = new Decimal(0);
+  let next: (typeof rows)[number] | undefined;
+  for (const r of rows) {
+    paid = paid.plus(d(r.amountPaid));
+    const left = d(r.amountDue).minus(d(r.amountPaid));
+    if (left.gt(0)) {
+      outstanding = outstanding.plus(left);
+      next ??= r;
+    }
+  }
+  return {
+    totalPaid: money(paid),
+    outstanding: money(outstanding),
+    nextDue: next ? { installmentNumber: next.installmentNumber, dueDate: next.dueDate, amount: money(d(next.amountDue).minus(d(next.amountPaid))) } : null,
+  };
+}
+
+export const LOAN_LIST_SELECT = {
+  id: true, loanNumber: true, amount: true, currency: true, status: true, purpose: true,
+  totalPayable: true, termValue: true, termUnit: true, numberOfInstallments: true,
+  repaymentFrequency: true, interestRate: true, createdAt: true, firstPaymentDueAt: true, maturityDate: true,
+  product: { select: { id: true, name: true } },
+} satisfies Prisma.LoanSelect;
+
+export const SCHEDULE_SELECT = {
+  installmentNumber: true, dueDate: true, principalAmount: true, interestAmount: true, feeAmount: true,
+  penaltyAmount: true, amountDue: true, amountPaid: true, remainingBalance: true, status: true, paidAt: true,
+} satisfies Prisma.RepaymentScheduleSelect;
+
+export const LOAN_DETAIL_SELECT = {
+  ...LOAN_LIST_SELECT,
+  notes: true, interestType: true, totalInterest: true, totalFees: true, rejectionReason: true,
+  processingFeeType: true, processingFeeAmount: true, processingFeeRate: true,
+  approvedAt: true, disbursedAt: true, closedAt: true,
+  repayments: { orderBy: { installmentNumber: 'asc' }, select: SCHEDULE_SELECT },
+  statusHistory: { orderBy: { createdAt: 'asc' }, select: { toStatus: true, reason: true, createdAt: true } },
+} satisfies Prisma.LoanSelect;
+
+/**
+ * The ONLY way a loan changes status. It checks the move is allowed, claims the row so two requests
+ * can't both win, and writes the history row, all inside the caller's transaction.
+ */
+export async function transitionLoan(
+  tx: Prisma.TransactionClient,
+  a: {
+    loanId: string; from: LoanStatus[]; to: LoanStatus;
+    actor: { type: ActorType; staffId?: string };
+    reason?: string; data?: Prisma.LoanUncheckedUpdateManyInput;
+  },
+): Promise<LoanStatus> {
+  const loan = await tx.loan.findUnique({ where: { id: a.loanId }, select: { status: true } });
+  if (!loan) throw new NotFoundException('Loan not found');
+  if (!a.from.includes(loan.status)) {
+    throw new ConflictException(`This loan is ${loan.status.toLowerCase().replace('_', ' ')} and cannot be moved to ${a.to.toLowerCase().replace('_', ' ')}`);
+  }
+
+  const claimed = await tx.loan.updateMany({
+    where: { id: a.loanId, status: loan.status },
+    data: { ...a.data, status: a.to, version: { increment: 1 } },
+  });
+  if (claimed.count === 0) throw new ConflictException('The loan was changed by someone else. Refresh and try again.');
+
+  await tx.loanStatusHistory.create({
+    data: {
+      loanId: a.loanId, fromStatus: loan.status, toStatus: a.to,
+      actorType: a.actor.type, actorStaffId: a.actor.staffId, reason: a.reason,
+    },
+  });
+  return loan.status;
+}
+
+export function notifyBorrower(
+  tx: Pick<Prisma.TransactionClient, 'notification'>,
+  n: { borrowerId: string; type: NotificationType; title: string; message: string; key: string; data?: Prisma.InputJsonValue },
+) {
+  return tx.notification.create({
+    data: { borrowerId: n.borrowerId, type: n.type, title: n.title, message: n.message, data: n.data, idempotencyKey: n.key },
+  });
+}
