@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import Decimal from 'decimal.js';
 import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
 import { writeAudit } from '../common/audit.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RecordPaymentDto } from './dto/record-payment.dto.js';
 import { d, money, notifyBorrower, transitionLoan, UNPAID_INSTALLMENT } from './loan-helpers.js';
 import { allocatePayment } from './payment-allocator.js';
+import { Decimal } from '@prisma/client/runtime/index-browser';
 
 interface Staff { id: string; ip?: string }
 

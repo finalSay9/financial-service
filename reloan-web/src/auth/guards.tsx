@@ -6,7 +6,7 @@ import { useBorrowerAuth } from './BorrowerAuthContext';
 
 function FullScreenSpinner() {
   return (
-    <div className="grid min-h-screen place-items-center text-brand-600">
+    <div className="grid min-h-screen place-items-center text-brand-700">
       <Loader2 className="animate-spin" size={28} />
     </div>
   );

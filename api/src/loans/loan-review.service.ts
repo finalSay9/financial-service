@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ActorType, KycStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma';
+import { ActorType, KycStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
 import { writeAudit } from '../common/audit.js';
 import { pageResult, resolvePaging } from '../common/pagination.js';
 import { PrismaService } from '../prisma/prisma.service.js';

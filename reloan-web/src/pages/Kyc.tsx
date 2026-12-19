@@ -53,7 +53,7 @@ export default function Kyc() {
       {error && <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>}
 
       {loading && !data ? (
-        <div className="grid place-items-center py-16 text-brand-600"><Loader2 className="animate-spin" /></div>
+        <div className="grid place-items-center py-16 text-brand-700"><Loader2 className="animate-spin" /></div>
       ) : data && data.items.length === 0 ? (
         <div className="rounded-3xl border-2 border-dashed border-brand-200 bg-white/60 p-12 text-center">
           <Check className="mx-auto text-brand-500" />
@@ -130,7 +130,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
   return (
     <Modal title="Identity review" onClose={onClose} wide>
       {error && <p role="alert" className="mb-4 rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>}
-      {!d && !error && <div className="grid place-items-center py-10 text-brand-600"><Loader2 className="animate-spin" /></div>}
+      {!d && !error && <div className="grid place-items-center py-10 text-brand-700"><Loader2 className="animate-spin" /></div>}
 
       {d && (
         <div className="space-y-5">

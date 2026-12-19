@@ -1,4 +1,5 @@
-import Decimal from 'decimal.js';
+import { Decimal } from "@prisma/client/runtime/index-browser";
+
 
 // Own copy of Decimal: 40 digits of working precision, round-half-up (what people expect for money).
 const D = Decimal.clone({ precision: 40, rounding: Decimal.ROUND_HALF_UP });

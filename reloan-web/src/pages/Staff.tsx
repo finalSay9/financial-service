@@ -100,7 +100,7 @@ export default function StaffPage() {
       {error && <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>}
 
       {loading && !data ? (
-        <div className="grid place-items-center py-16 text-brand-600"><Loader2 className="animate-spin" /></div>
+        <div className="grid place-items-center py-16 text-brand-700"><Loader2 className="animate-spin" /></div>
       ) : data && data.items.length === 0 ? (
         <p className="card-sky rounded-3xl p-10 text-center text-ink-soft">No staff match these filters.</p>
       ) : (
@@ -110,7 +110,7 @@ export default function StaffPage() {
             return (
               <article key={s.id} className="card-sky rounded-3xl p-5 shadow-sm ring-1 ring-brand-200/60">
                 <div className="flex items-start gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 font-display font-bold text-white">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 font-display font-bold text-white">
                     {s.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}
                   </span>
                   <div className="min-w-0 flex-1">

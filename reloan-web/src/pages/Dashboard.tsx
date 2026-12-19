@@ -26,9 +26,9 @@ export default function Dashboard() {
 
       <section className="grid gap-4 xl:grid-cols-3">
         {/* Hero card */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 p-6 text-white xl:col-span-1">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white xl:col-span-1">
           <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/25 blur-2xl" />
-          <p className="text-sm text-brand-100">Expected this week</p>
+          <p className="text-sm text-white/90">Expected this week</p>
           <p className="num mt-2 font-display text-4xl font-bold">{money(6820)}</p>
           <div className="mt-6 flex items-center gap-4">
             <div
@@ -37,7 +37,7 @@ export default function Dashboard() {
             >
               <span className="num grid size-14 place-items-center rounded-full bg-brand-700 font-display text-lg font-bold">72%</span>
             </div>
-            <p className="text-sm text-brand-100">of this week's installments are already collected.</p>
+            <p className="text-sm text-white/90">of this week's installments are already collected.</p>
           </div>
           <Link to="/loans" className="mt-6 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
             Review collections <ArrowUpRight size={16} />
@@ -69,7 +69,7 @@ export default function Dashboard() {
       <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-brand-200/60">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold">Recent loans</h2>
-          <Link to="/loans" className="text-sm font-semibold text-brand-600 hover:underline">View all</Link>
+          <Link to="/loans" className="text-sm font-semibold text-brand-700 hover:underline">View all</Link>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">

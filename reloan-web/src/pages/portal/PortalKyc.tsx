@@ -50,7 +50,7 @@ export default function PortalKyc() {
       </div>
 
       {error && <p role="alert" className="rounded-2xl bg-coral-100 px-4 py-3 text-sm text-coral-600">{error}</p>}
-      {history === null && !error && <div className="grid place-items-center py-10 text-brand-600"><Loader2 className="animate-spin" /></div>}
+      {history === null && !error && <div className="grid place-items-center py-10 text-brand-700"><Loader2 className="animate-spin" /></div>}
 
       {history !== null && verified && (
         <div className="rounded-3xl bg-brand-100 p-6 text-brand-800">

@@ -53,7 +53,7 @@ export default function ChangePassword() {
           {passwordRules.map((r) => {
             const ok = r.test(next);
             return (
-              <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-600' : 'text-ink-soft'}`}>
+              <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-700' : 'text-ink-soft'}`}>
                 {ok ? <Check size={14} /> : <Circle size={14} />} {r.label}
               </li>
             );

@@ -4,6 +4,7 @@ import { useBorrowerAuth } from '../../auth/BorrowerAuthContext';
 
 const links = [
   { to: '/portal', label: 'Home', end: true },
+  { to: '/portal/loans', label: 'Loans' },
   { to: '/portal/kyc', label: 'Identity' },
   { to: '/portal/profile', label: 'Profile' },
 ];
@@ -17,18 +18,18 @@ export default function PortalLayout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 bg-brand-600 text-white shadow-sm">
         <div className="mx-auto flex max-w-4xl items-center gap-4 px-5 py-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-white font-display font-bold text-brand-600">R</span>
+          <span className="grid size-9 place-items-center rounded-xl bg-white font-display font-bold text-brand-700">R</span>
           <nav className="flex flex-1 gap-1">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end}
-                className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white text-brand-700 shadow-sm' : 'text-brand-100 hover:bg-white/10'}`}>
+                className={({ isActive }) => `rounded-full px-4 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white text-brand-700 shadow-sm' : 'text-white/90 hover:bg-white/10'}`}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
           <span title={borrower?.name} className="grid size-9 place-items-center rounded-xl bg-white/10 text-sm font-semibold">{initials}</span>
           <button aria-label="Sign out" onClick={async () => { await logout(); navigate('/portal/login'); }}
-            className="grid size-9 place-items-center rounded-xl text-brand-100 hover:bg-white/10"><LogOut size={18} /></button>
+            className="grid size-9 place-items-center rounded-xl text-white/90 hover:bg-white/10"><LogOut size={18} /></button>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-5 py-8"><Outlet /></main>

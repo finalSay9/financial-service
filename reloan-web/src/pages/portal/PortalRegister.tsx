@@ -72,7 +72,7 @@ export default function PortalRegister() {
         <ul className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
           {passwordRules.map((r) => {
             const ok = r.test(f.password);
-            return <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-600' : 'text-ink-soft'}`}>{ok ? <Check size={14} /> : <Circle size={14} />} {r.label}</li>;
+            return <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-700' : 'text-ink-soft'}`}>{ok ? <Check size={14} /> : <Circle size={14} />} {r.label}</li>;
           })}
         </ul>
         {f.confirm && f.password !== f.confirm && <p className="text-xs text-coral-600">Passwords do not match.</p>}
@@ -80,7 +80,7 @@ export default function PortalRegister() {
         <button disabled={!canSubmit} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-40">
           {busy && <Loader2 size={16} className="animate-spin" />} Create account
         </button>
-        <p className="text-center text-sm text-ink-soft">Already registered? <Link to="/portal/login" className="font-semibold text-brand-600 hover:underline">Sign in</Link></p>
+        <p className="text-center text-sm text-ink-soft">Already registered? <Link to="/portal/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
       </form>
     </div>
   );

@@ -1,4 +1,5 @@
-import Decimal from 'decimal.js';
+import { Decimal } from "@prisma/client/runtime/index-browser";
+
 
 /** What is still owed on one installment, by component. */
 export interface OwedInstallment {

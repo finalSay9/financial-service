@@ -112,3 +112,70 @@ export const KYC_LABELS: Record<KycStatus, string> = {
   VERIFIED: 'Verified',
   REJECTED: 'Not approved',
 };
+
+// ---------- Loans (money is always a string like "1332.00") ----------
+export type LoanStatus = 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'DISBURSED' | 'CLOSED' | 'DEFAULTED' | 'CANCELLED';
+export type InterestType = 'FLAT' | 'REDUCING_BALANCE';
+export type TermUnit = 'WEEKS' | 'MONTHS';
+export type RepaymentFrequency = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';
+export type FeeType = 'FIXED' | 'PERCENTAGE';
+
+export interface LoanProduct {
+  id: string; name: string; description: string | null; currency: string;
+  minAmount: string; maxAmount: string; interestRate: string; interestType: InterestType;
+  minTermValue: number; maxTermValue: number; termUnit: TermUnit; repaymentFrequency: RepaymentFrequency;
+  processingFeeType: FeeType; processingFeeAmount: string; processingFeeRate: string;
+  lateFeeType: FeeType; lateFeeAmount: string; lateFeeRate: string; gracePeriodDays: number; isActive: boolean;
+}
+
+export interface LoanListItem {
+  id: string; loanNumber: string; amount: string; currency: string; status: LoanStatus; purpose: string;
+  totalPayable: string; termValue: number; termUnit: TermUnit; numberOfInstallments: number;
+  repaymentFrequency: RepaymentFrequency; interestRate: string; createdAt: string;
+  firstPaymentDueAt: string | null; maturityDate: string | null;
+  product: { id: string; name: string };
+  borrower?: { id: string; name: string; phone: string };
+}
+
+export interface ScheduleRow {
+  installmentNumber: number; dueDate: string; principalAmount: string; interestAmount: string; feeAmount: string;
+  penaltyAmount: string; amountDue: string; amountPaid: string; remainingBalance: string; status: string; paidAt: string | null;
+}
+export interface PreviewRow { installmentNumber: number; dueDate: string; principal: string; interest: string; fee: string; total: string }
+
+export interface LoanSummary {
+  totalPaid: string; outstanding: string;
+  nextDue: { installmentNumber: number; dueDate: string; amount: string } | null;
+}
+
+export interface HistoryItem {
+  fromStatus?: LoanStatus | null; toStatus: LoanStatus; reason: string | null; createdAt: string;
+  actorType?: string; actorStaff?: { id: string; name: string } | null;
+}
+
+export interface LoanDetail extends LoanListItem {
+  notes: string | null; interestType: InterestType; totalInterest: string; totalFees: string;
+  rejectionReason: string | null; approvedAt: string | null; disbursedAt: string | null; closedAt: string | null;
+  repayments: ScheduleRow[]; statusHistory: HistoryItem[]; summary: LoanSummary; schedulePreview: PreviewRow[] | null;
+}
+
+export interface Txn {
+  id: string; type: string; status: string; amount: string; reference: string; providerRef: string | null;
+  initiatedByType: string; createdAt: string; processedAt: string | null;
+}
+export interface AdminLoanDetail extends LoanDetail {
+  borrower: { id: string; name: string; phone: string; address: string; occupation: string; kycStatus: KycStatus };
+  transactions: Txn[];
+}
+
+export interface Quote {
+  product: { id: string; name: string }; currency: string; amount: string; termValue: number; termUnit: TermUnit;
+  repaymentFrequency: RepaymentFrequency; interestRate: string; interestType: InterestType;
+  numberOfInstallments: number; processingFee: string; totalInterest: string; totalFees: string; totalPayable: string;
+  installments: PreviewRow[];
+}
+
+export interface PaymentResult {
+  replayed: boolean; transaction: { reference: string; amount: string };
+  loanStatus?: LoanStatus; outstandingAfter?: string;
+}

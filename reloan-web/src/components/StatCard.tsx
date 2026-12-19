@@ -9,10 +9,10 @@ interface Props {
 }
 
 const tones = {
-  brand: 'bg-brand-500 text-white shadow-md shadow-brand-500/30',
-  cyan: 'bg-cyan-500 text-white shadow-md shadow-cyan-500/30',
-  emerald: 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30',
-  coral: 'bg-coral-500 text-white shadow-md shadow-coral-500/30',
+  brand: 'bg-brand-600 text-white shadow-md shadow-brand-600/30',
+  cyan: 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30',
+  emerald: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30',
+  coral: 'bg-coral-600 text-white shadow-md shadow-coral-600/30',
 };
 
 export default function StatCard({ label, value, note, icon: Icon, tone = 'brand' }: Props) {

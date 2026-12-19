@@ -95,7 +95,7 @@ export default function PortalProfile() {
         <ul className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
           {passwordRules.map((r) => {
             const ok = r.test(next);
-            return <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-600' : 'text-ink-soft'}`}>{ok ? <Check size={14} /> : <Circle size={14} />} {r.label}</li>;
+            return <li key={r.label} className={`flex items-center gap-2 ${ok ? 'text-brand-700' : 'text-ink-soft'}`}>{ok ? <Check size={14} /> : <Circle size={14} />} {r.label}</li>;
           })}
         </ul>
         {conf && next !== conf && <p className="text-xs text-coral-600">Passwords do not match.</p>}

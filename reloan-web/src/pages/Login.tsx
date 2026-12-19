@@ -35,10 +35,10 @@ export default function Login() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-600 to-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -bottom-24 -left-16 size-96 rounded-full bg-white/25 blur-3xl" />
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-brand-500 font-display text-lg font-bold text-white">R</span>
+          <span className="grid size-10 place-items-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">R</span>
           <span className="font-display text-xl font-bold">Reloan</span>
         </div>
         <div className="relative max-w-md">
@@ -50,7 +50,7 @@ export default function Login() {
             <p className="mt-2 text-xs opacity-70">8 of 12 installments paid</p>
           </div>
         </div>
-        <p className="relative text-sm text-brand-100">Fair terms, visible schedules, no surprises.</p>
+        <p className="relative text-sm text-white/90">Fair terms, visible schedules, no surprises.</p>
       </div>
 
       <div className="grid place-items-center p-6">

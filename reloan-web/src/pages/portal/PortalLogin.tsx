@@ -37,7 +37,7 @@ export default function PortalLogin() {
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-50 via-white to-brand-100 p-6">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-5 rounded-3xl bg-white p-8 shadow-xl ring-1 ring-brand-200/60">
         <div>
-          <span className="grid size-11 place-items-center rounded-2xl bg-brand-500 font-display text-lg font-bold text-white">R</span>
+          <span className="grid size-11 place-items-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">R</span>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-tight">Welcome back</h1>
           <p className="text-ink-soft">Sign in with your phone number.</p>
         </div>
@@ -59,7 +59,7 @@ export default function PortalLogin() {
         </button>
 
         <p className="text-center text-sm text-ink-soft">
-          New here? <Link to="/portal/register" className="font-semibold text-brand-600 hover:underline">Create an account</Link>
+          New here? <Link to="/portal/register" className="font-semibold text-brand-700 hover:underline">Create an account</Link>
           <br />
           <Link to="/login" className="text-xs hover:underline">Staff sign in</Link>
         </p>

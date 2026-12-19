@@ -23,9 +23,9 @@ export default function Layout() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
       {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-brand-100 bg-gradient-to-b from-white via-white to-brand-100 p-5 text-ink lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-brand-100 bg-gradient-to-b from-white via-brand-50 to-brand-200 p-5 text-ink lg:flex">
         <div className="flex items-center gap-3 px-2 py-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-brand-500 font-display text-lg font-bold text-white">R</span>
+          <span className="grid size-10 place-items-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">R</span>
           <span className="font-display text-xl font-bold text-brand-800">Reloan</span>
         </div>
 
@@ -37,7 +37,7 @@ export default function Layout() {
               end={end}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  isActive ? 'bg-brand-500 text-white shadow-md shadow-brand-500/30' : 'text-ink-soft hover:bg-brand-50 hover:text-brand-700'
+                  isActive ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30' : 'text-ink-soft hover:bg-brand-50 hover:text-brand-700'
                 }`
               }
             >
@@ -77,7 +77,7 @@ export default function Layout() {
       <nav className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-brand-100 bg-white py-2 lg:hidden">
         {items.slice(0, 4).map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[11px] ${isActive ? 'bg-brand-500 text-white' : 'text-ink-soft'}`}>
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[11px] ${isActive ? 'bg-brand-600 text-white' : 'text-ink-soft'}`}>
             <Icon size={20} /> {label}
           </NavLink>
         ))}
