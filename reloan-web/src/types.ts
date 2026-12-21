@@ -161,7 +161,7 @@ export interface LoanDetail extends LoanListItem {
 
 export interface Txn {
   id: string; type: string; status: string; amount: string; reference: string; providerRef: string | null;
-  initiatedByType: string; createdAt: string; processedAt: string | null;
+  initiatedByType: string; createdAt: string; processedAt: string | null; metadata?: Record<string, unknown> | null;
 }
 export interface AdminLoanDetail extends LoanDetail {
   borrower: { id: string; name: string; phone: string; address: string; occupation: string; kycStatus: KycStatus };
@@ -179,3 +179,33 @@ export interface PaymentResult {
   replayed: boolean; transaction: { reference: string; amount: string };
   loanStatus?: LoanStatus; outstandingAfter?: string;
 }
+
+// ---------- Dashboard + notifications ----------
+export interface Stats {
+  currency: string; activeLoans: number; outstanding: string; disbursedThisMonth: string; collectedThisMonth: string;
+  collectionRate: number | null;
+  overdue: { count: number; amount: string };
+  dueNext7Days: { count: number; amount: string };
+  queues: { pendingApplications: number; awaitingDisbursement: number; kycReview: number };
+  weeklyCollections: { weekStart: string; amount: string }[];
+}
+
+export interface NotificationItem { id: string; type: string; title: string; message: string; readAt: string | null; createdAt: string }
+export interface NotificationsResponse { items: NotificationItem[]; unreadCount: number }
+
+export interface PaymentStatusView {
+  id: string; loanId: string; reference: string; amount: string; status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REVERSED';
+  createdAt: string; processedAt: string | null; failureReason: string | null;
+  instructions?: string; checkoutUrl?: string | null;
+}
+
+// ---------- Reports ----------
+export interface ArrearsReport {
+  currency: string; asOf: string; par: number | null; totalOutstanding: string;
+  buckets: { bucket: '1-30' | '31-60' | '61-90' | '90+'; loans: number; overdueAmount: string; outstanding: string }[];
+  loans: {
+    loanId: string; loanNumber: string; borrower: { id: string; name: string; phone: string };
+    daysPastDue: number; bucket: string; overdueAmount: string; outstanding: string;
+  }[];
+}
+export interface BorrowerTxn { id: string; type: 'DISBURSEMENT' | 'REPAYMENT' | string; amount: string; reference: string; createdAt: string }

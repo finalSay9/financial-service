@@ -5,6 +5,7 @@ import ErrorNote from '../../components/ErrorNote';
 import ScheduleTable from '../../components/ScheduleTable';
 import Stat from '../../components/Stat';
 import StatusBadge from '../../components/StatusBadge';
+import PayModal from './PayModal';
 import Timeline from '../../components/Timeline';
 import { borrowerClient, errText } from '../../lib/api';
 import { FREQ_TEXT, fmtMoney, longDate, termText } from '../../lib/format';
@@ -22,11 +23,13 @@ export default function PortalLoanDetail() {
   const { id } = useParams();
   const { data: loan, error, reload } = useApi(() => api<LoanDetail>(`/loans/${id}`), [id]);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
 
   if (error && !loan) return <ErrorNote text={error} />;
   if (!loan) return <div className="grid place-items-center py-20 text-brand-700"><Loader2 className="animate-spin" /></div>;
 
   const m = (v: string) => fmtMoney(v, loan.currency);
+  const canPay = (loan.status === 'DISBURSED' || loan.status === 'DEFAULTED') && Number(loan.summary.outstanding) > 0;
   const cancellable = ['PENDING', 'UNDER_REVIEW', 'APPROVED'].includes(loan.status);
 
   async function cancel() {
@@ -49,6 +52,12 @@ export default function PortalLoanDetail() {
         </div>
         <p className="num mt-5 font-display text-4xl font-bold">{m(loan.amount)}</p>
         <p className="text-sm text-white/90">{termText(loan.termValue, loan.termUnit)}, paid {FREQ_TEXT[loan.repaymentFrequency]} · {m(loan.totalPayable)} to repay in total</p>
+        {canPay && (
+          <button onClick={() => setPaying(true)} className="mt-5 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50">Pay now</button>
+        )}
+        {(loan.status === 'DISBURSED' || loan.status === 'DEFAULTED' || loan.status === 'CLOSED') && (
+          <Link to={`/portal/loans/${loan.id}/statement`} className={`${canPay ? 'ml-3' : 'mt-5'} mt-5 inline-block rounded-full bg-white/15 px-6 py-2.5 text-sm font-semibold text-white hover:bg-white/25`}>Statement</Link>
+        )}
         {loan.status === 'REJECTED' && loan.rejectionReason && <p className="mt-4 rounded-2xl bg-white/15 p-3 text-sm">Reason: {loan.rejectionReason}</p>}
       </section>
 
@@ -70,6 +79,11 @@ export default function PortalLoanDetail() {
         <h2 className="mb-4 font-display text-lg font-bold">Progress</h2>
         <Timeline items={loan.statusHistory} />
       </section>
+
+      {paying && (
+        <PayModal loanId={loan.id} currency={loan.currency} outstanding={loan.summary.outstanding} suggested={loan.summary.nextDue?.amount}
+          onClose={(paid) => { setPaying(false); if (paid) reload(); }} />
+      )}
 
       <ErrorNote text={cancelError} />
       {cancellable && (

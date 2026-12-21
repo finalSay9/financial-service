@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import type { StaffRole } from '../types';
 import {
-  Bell, LayoutDashboard, LogOut, Package, Search, ShieldCheck, UserCog, Users, Wallet,
+  BarChart3, Bell, LayoutDashboard, LogOut, Package, Search, ShieldCheck, UserCog, Users, Wallet,
 } from 'lucide-react';
 
 const nav = [
@@ -10,6 +10,7 @@ const nav = [
   { to: '/loans', label: 'Loans', icon: Wallet },
   { to: '/borrowers', label: 'Borrowers', icon: Users, roles: ['LOAN_OFFICER', 'COMPLIANCE_OFFICER', 'SUPER_ADMIN'] as StaffRole[] },
   { to: '/kyc', label: 'KYC review', icon: ShieldCheck, roles: ['COMPLIANCE_OFFICER', 'SUPER_ADMIN'] as StaffRole[] },
+  { to: '/reports', label: 'Reports', icon: BarChart3, roles: ['LOAN_OFFICER', 'ACCOUNTANT', 'SUPER_ADMIN'] as StaffRole[] },
   { to: '/products', label: 'Products', icon: Package },
   { to: '/staff', label: 'Staff', icon: UserCog, roles: ['SUPER_ADMIN'] as StaffRole[] },
 ];

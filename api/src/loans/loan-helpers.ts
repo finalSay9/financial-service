@@ -127,3 +127,8 @@ export function notifyBorrower(
     data: { borrowerId: n.borrowerId, type: n.type, title: n.title, message: n.message, data: n.data, idempotencyKey: n.key },
   });
 }
+
+/** Row lock: payments and the overdue sweep on the same loan run one after the other, never together. */
+export function lockLoan(tx: Prisma.TransactionClient, loanId: string) {
+  return tx.$queryRaw`SELECT id FROM loans WHERE id = ${loanId} FOR UPDATE`;
+}

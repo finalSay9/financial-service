@@ -14,10 +14,12 @@ import PortalKyc from './pages/portal/PortalKyc';
 import PortalLayout from './pages/portal/PortalLayout';
 import PortalLoanDetail from './pages/portal/PortalLoanDetail';
 import PortalLoans from './pages/portal/PortalLoans';
+import PortalStatement from './pages/portal/PortalStatement';
 import PortalLogin from './pages/portal/PortalLogin';
 import PortalProfile from './pages/portal/PortalProfile';
 import PortalRegister from './pages/portal/PortalRegister';
 import Products from './pages/Products';
+import Reports from './pages/Reports';
 import StaffPage from './pages/Staff';
 
 export default function App() {
@@ -32,6 +34,7 @@ export default function App() {
           <Route path="apply" element={<PortalApply />} />
           <Route path="loans" element={<PortalLoans />} />
           <Route path="loans/:id" element={<PortalLoanDetail />} />
+          <Route path="loans/:id/statement" element={<PortalStatement />} />
           <Route path="kyc" element={<PortalKyc />} />
           <Route path="profile" element={<PortalProfile />} />
         </Route>
@@ -53,6 +56,9 @@ export default function App() {
           </Route>
           <Route element={<RequireRole roles={['COMPLIANCE_OFFICER', 'SUPER_ADMIN']} />}>
             <Route path="kyc" element={<Kyc />} />
+          </Route>
+          <Route element={<RequireRole roles={['LOAN_OFFICER', 'ACCOUNTANT', 'SUPER_ADMIN']} />}>
+            <Route path="reports" element={<Reports />} />
           </Route>
           <Route path="products" element={<Products />} />
           <Route element={<RequireRole roles={['SUPER_ADMIN']} />}>

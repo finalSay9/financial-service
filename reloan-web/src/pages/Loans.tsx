@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Loader2, Search } from 'lucide-react';
 import ErrorNote from '../components/ErrorNote';
 import LoanCard from '../components/LoanCard';
@@ -12,7 +13,9 @@ const FILTERS: ('' | LoanStatus)[] = ['', 'PENDING', 'UNDER_REVIEW', 'APPROVED',
 const label = (f: string) => (f ? f.replace('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) : 'All');
 
 export default function Loans() {
-  const [status, setStatus] = useState<'' | LoanStatus>('');
+  const [params] = useSearchParams();
+  const fromUrl = params.get('status') as LoanStatus | null;
+  const [status, setStatus] = useState<'' | LoanStatus>(fromUrl && FILTERS.includes(fromUrl) ? fromUrl : '');
   const [search, setSearch] = useState('');
   const debounced = useDebounced(search.trim());
   const [page, setPage] = useState(1);

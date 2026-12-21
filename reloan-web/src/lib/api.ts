@@ -76,7 +76,7 @@ function createClient(cfg: { storageKey: string; refreshPath: string }) {
     return refreshing;
   }
 
-  async function api<T>(path: string, opts: Options = {}): Promise<T> {
+  async function raw(path: string, opts: Options = {}): Promise<Response> {
     const { method = 'GET', body, auth = true, refreshOn401 = true } = opts;
 
     const send = () =>
@@ -99,11 +99,23 @@ function createClient(cfg: { storageKey: string; refreshPath: string }) {
         onSessionExpired?.();
       }
     }
-    return parse<T>(res);
+    return res;
+  }
+
+  async function api<T>(path: string, opts: Options = {}): Promise<T> {
+    return parse<T>(await raw(path, opts));
+  }
+
+  /** Downloads a file. A plain link can't carry the Authorization header, so we fetch it ourselves. */
+  async function download(path: string): Promise<Blob> {
+    const res = await raw(path);
+    if (!res.ok) await parse(res); // throws a readable ApiError
+    return res.blob();
   }
 
   return {
     api,
+    download,
     tokenStore,
     refreshSession,
     setSessionExpiredHandler(fn: (() => void) | null) { onSessionExpired = fn; },

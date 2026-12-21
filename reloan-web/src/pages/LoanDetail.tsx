@@ -118,11 +118,22 @@ export default function LoanDetailPage() {
             <ul className="space-y-2">
               {loan.transactions.map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-2.5 text-sm">
-                  <div>
-                    <p className="font-semibold">{t.type === 'DISBURSEMENT' ? 'Disbursement' : 'Repayment'} <span className="font-normal text-ink-soft">· {t.reference}</span></p>
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {t.type === 'DISBURSEMENT' ? 'Disbursement' : 'Repayment'} <span className="font-normal text-ink-soft">· {t.reference}</span>
+                      {t.initiatedByType === 'BORROWER' && <span className="font-normal text-ink-soft"> · by borrower</span>}
+                    </p>
                     <p className="text-xs text-ink-soft">{dateTime(t.createdAt)}</p>
+                    {typeof t.metadata?.excess === 'string' && (
+                      <p className="mt-1 text-xs font-semibold text-coral-600">Collected {m(t.metadata.excess)} more than was owed: refund the difference.</p>
+                    )}
+                    {typeof t.metadata?.reviewReason === 'string' && <p className="mt-1 text-xs font-semibold text-coral-600">Needs review: {t.metadata.reviewReason}</p>}
+                    {typeof t.metadata?.failureReason === 'string' && <p className="mt-1 text-xs text-ink-soft">{t.metadata.failureReason}</p>}
                   </div>
-                  <span className="num font-semibold">{t.type === 'DISBURSEMENT' ? '−' : '+'}{m(t.amount)}</span>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className={`num font-semibold ${t.status === 'SUCCESS' ? '' : 'text-ink-soft line-through'}`}>{t.type === 'DISBURSEMENT' ? '−' : '+'}{m(t.amount)}</span>
+                    {t.status !== 'SUCCESS' && <StatusBadge status={t.status === 'FAILED' ? 'REJECTED' : 'PENDING'} label={t.status.toLowerCase().replace(/^./, (c) => c.toUpperCase())} />}
+                  </div>
                 </li>
               ))}
             </ul>

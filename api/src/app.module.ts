@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { StaffModule } from './staff/staff.module.js';
 import { BorrowersModule } from './borrower/borrowers.module.js';
@@ -9,6 +7,9 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { resolve } from 'path';
 import { LoansModule } from './loans/loans.module.js';
+import { StatsModule } from './stats/stats.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 
 
 @Module({
@@ -21,8 +22,12 @@ import { LoansModule } from './loans/loans.module.js';
     PrismaModule,
     AuthModule, 
     StaffModule, 
-    BorrowersModule, LoansModule],
-  controllers: [AppController],
-  providers: [AppService],
+    BorrowersModule, 
+    LoansModule, 
+    StatsModule, 
+    PaymentsModule,
+    ReportsModule],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
