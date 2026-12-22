@@ -1,7 +1,7 @@
 import { ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { ALLOW_PASSWORD_CHANGE_KEY } from '../common/decorators/allow-password-change.decorator.js'
+import { ALLOW_PASSWORD_CHANGE_KEY } from '../common/decorators/allow-password-change.decorator.js';
 
 @Injectable()
 export class StaffJwtAuthGuard extends AuthGuard('staff-jwt') {
@@ -28,4 +28,3 @@ export class StaffJwtAuthGuard extends AuthGuard('staff-jwt') {
     return true;
   }
 }
-//s7dLcVz8#RHW24

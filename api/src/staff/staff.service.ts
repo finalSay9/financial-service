@@ -10,11 +10,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { ActorType, Prisma, StaffRole } from '../generated/prisma/index.js';
+// Adjust these paths to your project.
+import { ActorType, Prisma, StaffRole } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ChangePasswordDto } from  '../auth/dto/change-password.dto.js';
-import { CreateStaffDto } from '../auth/dto/create-staff-auth.dto.js';
-import { UpdateStaffDto } from  '../auth/dto/update-auth.dto.js';
+import { ChangePasswordDto } from '../auth/dto/change-password.dto.js';
+import { CreateStaffDto } from './dto/create-staff.dto.js';
+import { UpdateStaffDto } from './dto/update-staff.dto.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -53,8 +54,10 @@ export class StaffService {
     private readonly config: ConfigService,
   ) {}
 
+  // ==========================================================
+  // CREATE (super admin registers a staff member)
+  // ==========================================================
 
-/**super admin creating staff  */
   async create(dto: CreateStaffDto, actor: ActorContext) {
     await this.requireSuperAdmin(actor.staffId);
     this.assertCompanyEmail(dto.email);
@@ -300,7 +303,7 @@ export class StaffService {
 
   private assertCompanyEmail(email: string): void {
     const domain = this.config.get<string>('COMPANY_EMAIL_DOMAIN')?.toLowerCase();
-    if (domain && !email.endsWith(`${domain}`)) {
+    if (domain && !email.endsWith(`@${domain}`)) {
       throw new BadRequestException(`Staff email must be a @${domain} address`);
     }
   }

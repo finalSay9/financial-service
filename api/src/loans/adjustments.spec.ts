@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Decimal from 'decimal.js';
-import { applyWaiver } from './adjustments';
+import { applyWaiver } from './adjustments.js';
 
 const row = (base: number, penalty: number, penaltyPaid: number, paid: number) => ({
   baseAmountDue: new Decimal(base), penaltyAmount: new Decimal(penalty), penaltyPaid: new Decimal(penaltyPaid), amountPaid: new Decimal(paid),

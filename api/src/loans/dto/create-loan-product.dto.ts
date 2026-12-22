@@ -3,7 +3,7 @@ import {
   IsBoolean, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { FeeType, InterestType, LateFeeType, RepaymentFrequency, TermUnit } from '../../generated/prisma/index.js';
+import { FeeType, InterestType, LateFeeType, RepaymentFrequency, TermUnit } from '../../generated/prisma/client.js';
 import { Trim } from '../../common/validation.helpers.js';
 
 const money = { maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false } as const;

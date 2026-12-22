@@ -2,7 +2,6 @@ import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import type { ChargeRequest, ChargeResult, PaymentProvider, VerifyRequest, VerifyResult, WebhookEvent } from './payment-provider.js';
 import { verifySignature } from './webhook-signature.js';
 
-
 /**
  * Development stand-in. Succeeds 3 seconds after the charge; phone numbers ending in 0000 are declined.
  * Refuses to run in production (see PaymentsModule).

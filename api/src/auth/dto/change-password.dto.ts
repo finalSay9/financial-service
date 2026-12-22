@@ -1,7 +1,7 @@
 // src/auth/dto/change-password.dto.ts
 import { IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { PASSWORD_MESSAGE, PASSWORD_REGEX } from '../../common/validation.helpers.js'
+import { PASSWORD_MESSAGE, PASSWORD_REGEX } from '../../common/validation.helpers.js';
 
 /**
  * Used when staff must replace their temporary password on first login,

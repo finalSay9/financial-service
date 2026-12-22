@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AuthenticatedStaff } from '../common/decorators/current-staff.decorator.js';
-import { PrismaService } from  '../prisma/prisma.service.js'
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class StaffJwtStrategy extends PassportStrategy(Strategy, 'staff-jwt') {

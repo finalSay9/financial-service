@@ -1,7 +1,8 @@
-import Decimal from 'decimal.js';
+
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma } from '../generated/prisma';
-import { LoanQuote, LoanTerms } from './loan-calculator';
+import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma } from '../generated/prisma/client.js';
+import { LoanQuote, LoanTerms } from './loan-calculator.js';
+import { Decimal } from '@prisma/client/runtime/index-browser';
 
 /** A borrower may hold only ONE loan in these states at a time. */
 export const OPEN_STATUSES: LoanStatus[] = [

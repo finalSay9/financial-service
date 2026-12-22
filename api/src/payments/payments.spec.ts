@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MockPaymentProvider } from './mock-payment.provider';
-import { signPayload, verifySignature } from './webhook-signature';
+import { MockPaymentProvider } from './mock-payment.provider.js';
+import { signPayload, verifySignature } from './webhook-signature.js';
 
 const secret = 'test-secret-1234567890';
 const body = Buffer.from(JSON.stringify({ reference: 'TXN-1' }));

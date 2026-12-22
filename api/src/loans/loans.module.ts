@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AdminJobsController } from './admin-jobs.controller.js';
+import { AdjustmentsService } from './adjustments.service.js';
 import { AdminLoanProductsController } from './admin-loan-products.controller.js';
 import { AdminLoansController } from './admin-loans.controller.js';
 import { BorrowerLoansController } from './borrower-loans.controller.js';
@@ -12,7 +13,7 @@ import { RepaymentsService } from './repayments.service.js';
 
 @Module({
   controllers: [LoanProductsController, AdminLoanProductsController, BorrowerLoansController, AdminLoansController, AdminJobsController],
-  providers: [LoanProductsService, LoansService, LoanReviewService, RepaymentsService, OverdueService],
+  providers: [LoanProductsService, LoansService, LoanReviewService, RepaymentsService, OverdueService, AdjustmentsService],
   exports: [RepaymentsService],
 })
 export class LoansModule {}

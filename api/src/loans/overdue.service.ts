@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { ActorType, InstallmentStatus, LoanStatus, NotificationType } from '../generated/prisma/index.js';
+import { ActorType, InstallmentStatus, LoanStatus, NotificationType } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { d, lockLoan, money, transitionLoan } from './loan-helpers.js';

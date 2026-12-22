@@ -1,6 +1,6 @@
 import { Controller, HttpCode, Ip, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { StaffRole } from '../generated/prisma/index.js';
+import { StaffRole } from '../generated/prisma/client.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { StaffJwtAuthGuard } from '../auth/staff-jwt-auth.guard.js';
 import { CurrentStaff, type AuthenticatedStaff } from '../common/decorators/current-staff.decorator.js';

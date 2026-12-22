@@ -1,17 +1,17 @@
 import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
+import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RecordPaymentDto } from './dto/record-payment.dto.js';
-import { d, lockLoan, money, notifyBorrower, todayUtc, transitionLoan, UNPAID_INSTALLMENT } from './loan-helpers.js';
+import { d, lockLoan, money, notifyBorrower, settleLoanStatus, todayUtc, UNPAID_INSTALLMENT } from './loan-helpers.js';
 import { isPastDue } from './overdue-rules.js';
 import { allocatePayment } from './payment-allocator.js';
 import { Decimal } from '@prisma/client/runtime/index-browser';
 
 const LIVE: LoanStatus[] = [LoanStatus.DISBURSED, LoanStatus.DEFAULTED];
 
-export const newReference = () => `TXN-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`;
+export const newReference = (prefix = 'TXN') => `${prefix}-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`;
 export const asObject = (v: Prisma.JsonValue | null | undefined): Record<string, Prisma.JsonValue> =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, Prisma.JsonValue>) : {};
 
@@ -158,25 +158,12 @@ export class RepaymentsService {
     let newStatus: LoanStatus = loan.status;
     let closed = false;
     if (live) {
-      const stillOwing = await tx.repaymentSchedule.count({ where: { loanId: a.loanId, status: { in: [...UNPAID_INSTALLMENT] } } });
-      closed = stillOwing === 0;
-      if (closed) {
-        newStatus = LoanStatus.CLOSED;
-        await transitionLoan(tx, {
-          loanId: a.loanId, from: [LoanStatus.DISBURSED, LoanStatus.DEFAULTED], to: LoanStatus.CLOSED,
-          actor: { type: a.actor.type, staffId: a.actor.type === ActorType.STAFF ? a.actor.id : undefined }, reason: 'Fully repaid', data: { closedAt: now },
-        });
-      } else if (loan.status === LoanStatus.DEFAULTED) {
-        // Defaulted loans return to normal once nothing is overdue any more.
-        const late = await tx.repaymentSchedule.count({ where: { loanId: a.loanId, status: InstallmentStatus.OVERDUE } });
-        if (late === 0) {
-          newStatus = LoanStatus.DISBURSED;
-          await transitionLoan(tx, {
-            loanId: a.loanId, from: [LoanStatus.DEFAULTED], to: LoanStatus.DISBURSED,
-            actor: { type: a.actor.type, staffId: a.actor.type === ActorType.STAFF ? a.actor.id : undefined }, reason: 'Arrears cleared',
-          });
-        }
-      }
+      const settled = await settleLoanStatus(tx, {
+        loanId: a.loanId, current: loan.status, now, closedReason: 'Fully repaid',
+        actor: { type: a.actor.type, staffId: a.actor.type === ActorType.STAFF ? a.actor.id : undefined },
+      });
+      newStatus = settled.status;
+      closed = settled.closed;
     }
 
     await notifyBorrower(tx, {

@@ -36,6 +36,11 @@ export class BorrowerLoansController {
     return this.loans.getMine(b.id, id);
   }
 
+  @Get(':id/transactions')
+  transactions(@Param('id', ParseUUIDPipe) id: string, @CurrentBorrower() b: AuthenticatedBorrower) {
+    return this.loans.listMyTransactions(b.id, id);
+  }
+
   @Post(':id/cancel')
   @HttpCode(200)
   cancel(@Param('id', ParseUUIDPipe) id: string, @CurrentBorrower() b: AuthenticatedBorrower, @Ip() ip: string) {

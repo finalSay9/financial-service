@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { ActorType, Prisma } from '../generated/prisma/index.js';
+import { ActorType, Prisma } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateLoanProductDto } from './dto/create-loan-product.dto.js';

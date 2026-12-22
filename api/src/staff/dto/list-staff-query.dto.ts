@@ -1,7 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { StaffRole } from '../../generated/prisma/index.js';
+import { StaffRole } from '../../generated/prisma/client.js';
 
 export class ListStaffQueryDto {
   @ApiPropertyOptional({ enum: StaffRole })

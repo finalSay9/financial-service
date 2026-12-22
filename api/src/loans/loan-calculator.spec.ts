@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Decimal from 'decimal.js';
-import { dueDateFor, installmentCount, quoteLoan, type LoanTerms } from './loan-calculator';
-import { allocatePayment } from './payment-allocator';
+import { dueDateFor, installmentCount, quoteLoan, type LoanTerms } from './loan-calculator.js';
+import { allocatePayment } from './payment-allocator.js';
 
 const base: LoanTerms = {
   principal: 1200, interestRate: 10, interestType: 'FLAT', termValue: 12, termUnit: 'MONTHS',

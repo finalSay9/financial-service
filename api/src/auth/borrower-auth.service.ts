@@ -3,7 +3,7 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { ActorType, Prisma } from '../generated/prisma/index.js';
+import { ActorType, Prisma } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { sha256 } from '../common/crypto.js';
 import { ttlToMs } from '../common/ttl.js';

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { ActorType, InstallmentStatus, LoanStatus, Prisma } from '../generated/prisma/index.js';
+import { ActorType, InstallmentStatus, LoanStatus, Prisma } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { d, money, UNPAID_INSTALLMENT } from '../loans/loan-helpers.js';
 import { startOfUtcDay } from '../loans/overdue-rules.js';

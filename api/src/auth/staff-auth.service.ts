@@ -3,10 +3,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { ActorType } from '../generated/prisma/index.js'
-import { ttlToMs } from '../common/ttl.js'
-import { PrismaService } from '../prisma/prisma.service.js'
-import { LoginStaffDto } from '../auth/dto/login-staff.dto.js'
+import { ActorType } from '../generated/prisma/client.js';
+import { ttlToMs } from '../common/ttl.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { LoginStaffDto } from './dto/login-staff.dto.js';
 
 // Compared against when the email doesn't exist, so response time doesn't
 // reveal whether an account is real.

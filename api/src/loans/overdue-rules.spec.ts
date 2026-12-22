@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Decimal from 'decimal.js';
-import { computeLateFee, daysOverdue, defaultCutoff, isPastDue, lateFeeApplies } from './overdue-rules';
+import { computeLateFee, daysOverdue, defaultCutoff, isPastDue, lateFeeApplies } from './overdue-rules.js';
 
 const day = (n: number) => new Date(Date.UTC(2027, 0, n, 15, 30)); // time of day must not matter
 const due = day(10);

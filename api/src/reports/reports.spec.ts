@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Decimal from 'decimal.js';
-import { ageLoans, bucketFor, summarize } from './arrears';
-import { csvCell, num, toCsv } from './csv';
+import { ageLoans, bucketFor, summarize } from './arrears.js';
+import { csvCell, num, toCsv } from './csv.js';
 
 test('CSV: text that starts like a formula is neutralised', () => {
   for (const evil of ['=HYPERLINK("http://x","click")', '+1+1', '-2+3', '@SUM(A1)', '\tcmd', '\rcmd']) {

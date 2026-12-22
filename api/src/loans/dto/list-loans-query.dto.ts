@@ -1,6 +1,6 @@
 import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { LoanStatus } from '../../generated/prisma/index.js';
+import { LoanStatus } from '../../generated/prisma/client.js';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
 export class ListMyLoansQueryDto extends PaginationQueryDto {

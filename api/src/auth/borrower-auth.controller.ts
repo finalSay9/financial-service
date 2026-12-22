@@ -5,7 +5,7 @@ import { BorrowerAuthService } from './borrower-auth.service.js';
 import { LoginBorrowerDto } from './dto/login-borrower.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterBorrowerDto } from './dto/register-borrower.dto.js';
-//N%r@rmpDRV2M7D
+
 @ApiTags('Borrower auth')
 @Controller('auth/borrower')
 export class BorrowerAuthController {

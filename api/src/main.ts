@@ -1,57 +1,36 @@
-import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { ConfigService } from '@nestjs/config';
+import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  const config = app.get(ConfigService);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true }) // rawBody: webhook signatures are computed over the exact bytes;
 
-  // Matches the Vite proxy (/api). Your routes become /api/staff/me etc.
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api'); // matches the Vite proxy for /api
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
+      whitelist: true, // strip unknown fields
+      forbidNonWhitelisted: true, // ...and reject requests that send them (e.g. role on register)
       transform: true,
     }),
   );
 
-  // Needed when the React app calls the API directly from another origin.
   app.enableCors({
-    origin: config.get<string>('CORS_ORIGIN', 'http://localhost:5173').split(','),
+    origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(','),
     credentials: true,
   });
 
-  // Only behind a real reverse proxy, otherwise clients can spoof their IP.
-  if (config.get<string>('TRUST_PROXY') === 'true') {
-    app.set('trust proxy', 1);
+  // Only behind a real proxy; otherwise clients could spoof X-Forwarded-For.
+  if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+
+  if (process.env.NODE_ENV !== 'production') {
+    const doc = new DocumentBuilder().setTitle('Reloan API').addBearerAuth().build();
+    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, doc));
   }
 
-  // Keep API docs out of production.
-  if (config.get<string>('NODE_ENV') !== 'production') {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle('Loan Management API')
-      .setDescription('Core API for loan applications, payments and user management')
-      .setVersion('1.0')
-      .addBearerAuth(
-        { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
-        'access-token', // must match @ApiBearerAuth('access-token')
-      )
-      .build();
-
-    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig), {
-      swaggerOptions: { persistAuthorization: true }, // keeps the token across page reloads
-    });
-  }
-
-  await app.listen(config.get<number>('PORT', 3000));
+  await app.listen(process.env.PORT ?? 3000);
 }
-
-bootstrap().catch((error) => {
-  console.error('Failed to start the application', error);
-  process.exit(1);
-});
+bootstrap();

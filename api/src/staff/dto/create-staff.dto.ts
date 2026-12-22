@@ -17,7 +17,7 @@ import {
   NormalizeEmail,
   NormalizePhone,
   Trim,
-} from '../../common/validation.helpers.js'
+} from '../../common/validation.helpers.js';
 
 // SUPER_ADMIN is intentionally NOT assignable through the API.
 // The first super admin comes from the seed script.

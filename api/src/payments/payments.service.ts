@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
-import { ActorType, LoanStatus, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
+import { ActorType, LoanStatus, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { d, money, UNPAID_INSTALLMENT } from '../loans/loan-helpers.js';
 import { asObject, newReference, RepaymentsService } from '../loans/repayments.service.js';

@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { InstallmentStatus, KycStatus, LoanStatus, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
+import { InstallmentStatus, KycStatus, LoanStatus, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { startOfUtcDay } from '../loans/overdue-rules.js';
+import { primaryCurrency } from './primary-currency.js';
 import { Decimal } from '@prisma/client/runtime/index-browser';
 
 const DAY = 86_400_000;
@@ -26,7 +27,7 @@ export class StatsService {
     const back30 = new Date(today.getTime() - 30 * DAY);
     const weeksFrom = new Date(today.getTime() + DAY - 42 * DAY); // 6 rolling weeks ending today
 
-    const currency = (await this.prisma.loanProduct.findFirst({ where: { isActive: true }, orderBy: { createdAt: 'asc' }, select: { currency: true } }))?.currency ?? 'USD';
+    const currency = await primaryCurrency(this.prisma);
     const live = { status: { in: LIVE }, currency, deletedAt: null };
 
     const [active, unpaid, overdue, dueSoon, disbursed, collected, window30, pendingApps, awaiting, kycOpen, payments] = await Promise.all([

@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import { StaffRole } from '../../generated/prisma/index.js';
+import { StaffRole } from '../../generated/prisma/client.js';
 
 export const ROLES_KEY = 'roles';
 

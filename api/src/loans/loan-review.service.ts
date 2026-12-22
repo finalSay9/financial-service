@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ActorType, KycStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/index.js';
+import { ActorType, KycStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { pageResult, resolvePaging } from '../common/pagination.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -55,7 +55,7 @@ export class LoanReviewService {
         repayments: { orderBy: { installmentNumber: 'asc' }, select: SCHEDULE_SELECT },
         transactions: {
           orderBy: { createdAt: 'desc' }, take: 50,
-          select: { id: true, type: true, status: true, amount: true, reference: true, providerRef: true, initiatedByType: true, createdAt: true, processedAt: true },
+          select: { id: true, type: true, status: true, amount: true, reference: true, providerRef: true, initiatedByType: true, createdAt: true, processedAt: true, metadata: true },
         },
         statusHistory: { orderBy: { createdAt: 'asc' }, select: { fromStatus: true, toStatus: true, reason: true, actorType: true, createdAt: true, actorStaff: { select: { id: true, name: true } } } },
       },
@@ -95,6 +95,11 @@ export class LoanReviewService {
         message: `Your application ${l.loanNumber} was not approved: ${reason}`,
       }),
     });
+  }
+
+  /** Manual default (the nightly job does the same automatically). Staff must say why. */
+  markDefaulted(id: string, reason: string, staff: Staff) {
+    return this.move(id, [LoanStatus.DISBURSED], LoanStatus.DEFAULTED, staff, 'LOAN_MARKED_DEFAULTED', reason);
   }
 
   async disburse(id: string, note: string | undefined, staff: Staff) {

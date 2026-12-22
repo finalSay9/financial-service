@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { ActorType, KycStatus, LoanStatus, Prisma } from '../generated/prisma/index.js';
+import { ActorType, KycStatus, LoanStatus, Prisma } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { pageResult, resolvePaging } from '../common/pagination.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -103,6 +103,17 @@ export class LoansService {
       summary: summarizeSchedule(loan.repayments),
       schedulePreview: preview,
     };
+  }
+
+  /** Money that actually moved (confirmed payments and the payout). Scoped to the borrower in the query. */
+  async listMyTransactions(borrowerId: string, id: string) {
+    const loan = await this.prisma.loan.findFirst({ where: { id, borrowerId, deletedAt: null }, select: { id: true } });
+    if (!loan) throw new NotFoundException('Loan not found');
+    return this.prisma.transaction.findMany({
+      where: { loanId: id, status: 'SUCCESS' },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, type: true, amount: true, reference: true, createdAt: true },
+    });
   }
 
   async cancel(borrowerId: string, id: string, ip?: string) {

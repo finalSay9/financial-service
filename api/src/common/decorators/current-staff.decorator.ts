@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { StaffRole } from '../../generated/prisma/index.js';
+import { StaffRole } from '../../generated/prisma/client.js';
 
 /** What the staff JWT strategy attaches to request.user. */
 export interface AuthenticatedStaff {

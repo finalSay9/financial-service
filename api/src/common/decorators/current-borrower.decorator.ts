@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { KycStatus } from '../../generated/prisma/index.js';
+import { KycStatus } from '../../generated/prisma/client.js';
 
 /** What the borrower JWT strategy attaches to request.user. */
 export interface AuthenticatedBorrower {

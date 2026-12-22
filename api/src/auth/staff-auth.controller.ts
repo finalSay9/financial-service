@@ -1,7 +1,7 @@
 import { Body, Controller, Headers, HttpCode, Ip, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { LoginStaffDto } from './dto/login-staff.dto.js'
+import { LoginStaffDto } from './dto/login-staff.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { StaffAuthService } from './staff-auth.service.js';
 
