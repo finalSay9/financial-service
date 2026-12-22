@@ -1,8 +1,7 @@
-
+import Decimal from 'decimal.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { ActorType, LoanStatus, NotificationType, Prisma } from '../generated/prisma/index.js';
-import { LoanQuote, LoanTerms } from './loan-calculator.js';
-import { Decimal } from '@prisma/client/runtime/index-browser';
+import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma } from '../generated/prisma';
+import { LoanQuote, LoanTerms } from './loan-calculator';
 
 /** A borrower may hold only ONE loan in these states at a time. */
 export const OPEN_STATUSES: LoanStatus[] = [
@@ -74,7 +73,7 @@ export const LOAN_LIST_SELECT = {
 
 export const SCHEDULE_SELECT = {
   installmentNumber: true, dueDate: true, principalAmount: true, interestAmount: true, feeAmount: true,
-  penaltyAmount: true, amountDue: true, amountPaid: true, remainingBalance: true, status: true, paidAt: true,
+  penaltyAmount: true, penaltyPaid: true, amountDue: true, amountPaid: true, remainingBalance: true, status: true, paidAt: true,
 } satisfies Prisma.RepaymentScheduleSelect;
 
 export const LOAN_DETAIL_SELECT = {
@@ -131,4 +130,30 @@ export function notifyBorrower(
 /** Row lock: payments and the overdue sweep on the same loan run one after the other, never together. */
 export function lockLoan(tx: Prisma.TransactionClient, loanId: string) {
   return tx.$queryRaw`SELECT id FROM loans WHERE id = ${loanId} FOR UPDATE`;
+}
+
+/**
+ * After money or a waiver changes what is owed: close the loan if nothing is left, or lift DEFAULTED
+ * once nothing is overdue any more. Call inside the transaction that changed the balances.
+ */
+export async function settleLoanStatus(
+  tx: Prisma.TransactionClient,
+  a: { loanId: string; current: LoanStatus; actor: { type: ActorType; staffId?: string }; now: Date; closedReason: string },
+): Promise<{ status: LoanStatus; closed: boolean }> {
+  const stillOwing = await tx.repaymentSchedule.count({ where: { loanId: a.loanId, status: { in: [...UNPAID_INSTALLMENT] } } });
+  if (stillOwing === 0) {
+    await transitionLoan(tx, {
+      loanId: a.loanId, from: [LoanStatus.DISBURSED, LoanStatus.DEFAULTED], to: LoanStatus.CLOSED,
+      actor: a.actor, reason: a.closedReason, data: { closedAt: a.now },
+    });
+    return { status: LoanStatus.CLOSED, closed: true };
+  }
+  if (a.current === LoanStatus.DEFAULTED) {
+    const late = await tx.repaymentSchedule.count({ where: { loanId: a.loanId, status: InstallmentStatus.OVERDUE } });
+    if (late === 0) {
+      await transitionLoan(tx, { loanId: a.loanId, from: [LoanStatus.DEFAULTED], to: LoanStatus.DISBURSED, actor: a.actor, reason: 'Arrears cleared' });
+      return { status: LoanStatus.DISBURSED, closed: false };
+    }
+  }
+  return { status: a.current, closed: false };
 }

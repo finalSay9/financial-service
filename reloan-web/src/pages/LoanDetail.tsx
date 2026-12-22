@@ -12,9 +12,11 @@ import Timeline from '../components/Timeline';
 import { api, errText } from '../lib/api';
 import { FREQ_TEXT, INTEREST_TEXT, dateTime, fmtMoney, longDate, termText } from '../lib/format';
 import { useApi } from '../lib/useApi';
-import type { AdminLoanDetail, PaymentResult, StaffRole } from '../types';
+import type { AdminLoanDetail, PaymentResult, ScheduleRow, StaffRole, Txn } from '../types';
 
-type Dialog = 'start' | 'approve' | 'reject' | 'disburse' | 'pay' | null;
+type Dialog = 'start' | 'approve' | 'reject' | 'disburse' | 'pay' | 'default' | null;
+const TXN_LABEL: Record<string, string> = { DISBURSEMENT: 'Disbursement', REPAYMENT: 'Repayment', ADJUSTMENT: 'Late fee waived', REFUND: 'Refund' };
+const TXN_SIGN: Record<string, string> = { DISBURSEMENT: '−', REPAYMENT: '+', REFUND: '−', ADJUSTMENT: '' };
 const REVIEWERS: StaffRole[] = ['LOAN_OFFICER', 'SUPER_ADMIN'];
 const CASHIERS: StaffRole[] = ['ACCOUNTANT', 'SUPER_ADMIN'];
 const COLLECTORS: StaffRole[] = ['ACCOUNTANT', 'LOAN_OFFICER', 'SUPER_ADMIN'];
@@ -25,6 +27,8 @@ export default function LoanDetailPage() {
   const { data: loan, error, reload } = useApi(() => api<AdminLoanDetail>(`/admin/loans/${id}`), [id]);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [waiving, setWaiving] = useState<ScheduleRow | null>(null);
+  const [refunding, setRefunding] = useState<Txn | null>(null);
 
   if (error && !loan) return <ErrorNote text={error} />;
   if (!loan) return <div className="grid place-items-center py-20 text-brand-700"><Loader2 className="animate-spin" /></div>;
@@ -34,6 +38,8 @@ export default function LoanDetailPage() {
   const m = (v: string) => fmtMoney(v, loan.currency);
   const s = loan.status;
   const reviewable = (s === 'PENDING' || s === 'UNDER_REVIEW') && can(REVIEWERS);
+  const canDefault = s === 'DISBURSED' && can(REVIEWERS);
+  const canWaive = (s === 'DISBURSED' || s === 'DEFAULTED') && can(REVIEWERS);
 
   async function act(path: string, body: unknown, done: string) {
     await api(`/admin/loans/${id}/${path}`, { method: 'POST', body });
@@ -57,7 +63,7 @@ export default function LoanDetailPage() {
 
       <ErrorNote text={flash} tone="success" />
 
-      {(reviewable || (s === 'APPROVED' && can(CASHIERS)) || ((s === 'DISBURSED' || s === 'DEFAULTED') && can(COLLECTORS))) && (
+      {(reviewable || canDefault || (s === 'APPROVED' && can(CASHIERS)) || ((s === 'DISBURSED' || s === 'DEFAULTED') && can(COLLECTORS))) && (
         <div className="card-sky flex flex-wrap items-center gap-3 rounded-3xl p-4">
           <p className="mr-auto text-sm font-semibold">Next step</p>
           {s === 'PENDING' && reviewable && <Btn icon={<Play size={15} />} onClick={() => setDialog('start')}>Start review</Btn>}
@@ -65,6 +71,7 @@ export default function LoanDetailPage() {
           {reviewable && <Btn icon={<X size={15} />} danger onClick={() => setDialog('reject')}>Reject</Btn>}
           {s === 'APPROVED' && can(CASHIERS) && <Btn icon={<Banknote size={15} />} primary onClick={() => setDialog('disburse')}>Disburse {m(loan.amount)}</Btn>}
           {(s === 'DISBURSED' || s === 'DEFAULTED') && can(COLLECTORS) && <Btn icon={<Banknote size={15} />} primary onClick={() => setDialog('pay')}>Record payment</Btn>}
+          {canDefault && <Btn icon={<X size={15} />} danger onClick={() => setDialog('default')}>Mark defaulted</Btn>}
         </div>
       )}
 
@@ -104,7 +111,7 @@ export default function LoanDetailPage() {
 
       <section>
         <h2 className="mb-3 font-display text-lg font-bold">Repayment schedule</h2>
-        <ScheduleTable repayments={loan.repayments} preview={loan.schedulePreview} currency={loan.currency} />
+        <ScheduleTable repayments={loan.repayments} preview={loan.schedulePreview} currency={loan.currency} onWaive={canWaive ? setWaiving : undefined} />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -120,18 +127,24 @@ export default function LoanDetailPage() {
                 <li key={t.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-2.5 text-sm">
                   <div className="min-w-0">
                     <p className="font-semibold">
-                      {t.type === 'DISBURSEMENT' ? 'Disbursement' : 'Repayment'} <span className="font-normal text-ink-soft">· {t.reference}</span>
+                      {TXN_LABEL[t.type] ?? t.type} <span className="font-normal text-ink-soft">· {t.reference}</span>
                       {t.initiatedByType === 'BORROWER' && <span className="font-normal text-ink-soft"> · by borrower</span>}
                     </p>
                     <p className="text-xs text-ink-soft">{dateTime(t.createdAt)}</p>
-                    {typeof t.metadata?.excess === 'string' && (
-                      <p className="mt-1 text-xs font-semibold text-coral-600">Collected {m(t.metadata.excess)} more than was owed: refund the difference.</p>
-                    )}
+                    {typeof t.metadata?.excess === 'string' && (t.metadata.excessRefunded ? (
+                      <p className="mt-1 text-xs text-ink-soft">Excess of {m(t.metadata.excess)} refunded ({String(t.metadata.excessRefundReference ?? '')}).</p>
+                    ) : (
+                      <p className="mt-1 text-xs font-semibold text-coral-600">
+                        Collected {m(t.metadata.excess)} more than was owed.{' '}
+                        {can(CASHIERS) ? <button onClick={() => setRefunding(t)} className="underline">Mark as refunded</button> : 'Refund the difference.'}
+                      </p>
+                    ))}
+                    {typeof t.metadata?.reason === 'string' && <p className="mt-1 text-xs text-ink-soft">Reason: {t.metadata.reason}</p>}
                     {typeof t.metadata?.reviewReason === 'string' && <p className="mt-1 text-xs font-semibold text-coral-600">Needs review: {t.metadata.reviewReason}</p>}
                     {typeof t.metadata?.failureReason === 'string' && <p className="mt-1 text-xs text-ink-soft">{t.metadata.failureReason}</p>}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={`num font-semibold ${t.status === 'SUCCESS' ? '' : 'text-ink-soft line-through'}`}>{t.type === 'DISBURSEMENT' ? '−' : '+'}{m(t.amount)}</span>
+                    <span className={`num font-semibold ${t.status === 'SUCCESS' ? '' : 'text-ink-soft line-through'}`}>{TXN_SIGN[t.type] ?? ''}{m(t.amount)}</span>
                     {t.status !== 'SUCCESS' && <StatusBadge status={t.status === 'FAILED' ? 'REJECTED' : 'PENDING'} label={t.status.toLowerCase().replace(/^./, (c) => c.toUpperCase())} />}
                   </div>
                 </li>
@@ -156,6 +169,18 @@ export default function LoanDetailPage() {
       {dialog === 'disburse' && (
         <ActionModal title="Disburse funds" text={`Release ${m(loan.amount)} to ${loan.borrower.name}. This creates the repayment schedule starting today and cannot be undone.`} confirm="Disburse" textLabel="Note (internal)"
           onClose={() => setDialog(null)} onSubmit={(note) => act('disburse', { note: note || undefined }, 'Funds disbursed. The schedule is now active.')} />
+      )}
+      {dialog === 'default' && (
+        <ActionModal title="Mark as defaulted" text="Flags this loan as in default. It returns to normal by itself once every overdue installment is paid." confirm="Mark defaulted" danger textLabel="Reason" textRequired
+          onClose={() => setDialog(null)} onSubmit={(reason) => act('mark-defaulted', { reason }, 'Loan marked as defaulted.')} />
+      )}
+      {waiving && (
+        <WaiveModal loanId={loan.id} row={waiving} currency={loan.currency} onClose={() => setWaiving(null)}
+          onDone={(msg) => { setWaiving(null); setFlash(msg); reload(); }} />
+      )}
+      {refunding && (
+        <RefundModal loanId={loan.id} txn={refunding} currency={loan.currency} onClose={() => setRefunding(null)}
+          onDone={(msg) => { setRefunding(null); setFlash(msg); reload(); }} />
       )}
       {dialog === 'pay' && (
         <PaymentModal loanId={loan.id} currency={loan.currency} outstanding={loan.summary.outstanding} suggested={loan.summary.nextDue?.amount}
@@ -253,6 +278,82 @@ function PaymentModal({ loanId, currency, outstanding, suggested, onClose, onDon
         <button disabled={busy || !valid || tooMuch}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
           {busy && <Loader2 size={16} className="animate-spin" />} Record {valid ? fmtMoney(amount, currency) : 'payment'}
+        </button>
+      </form>
+    </Modal>
+  );
+}
+
+function WaiveModal({ loanId, row, currency, onClose, onDone }: {
+  loanId: string; row: ScheduleRow; currency: string; onClose: () => void; onDone: (message: string) => void;
+}) {
+  const unpaid = (Number(row.penaltyAmount) - Number(row.penaltyPaid)).toFixed(2);
+  const [amount, setAmount] = useState(unpaid);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = /^\d+(\.\d{1,2})?$/.test(amount) && Number(amount) > 0 && Number(amount) <= Number(unpaid);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      await api(`/admin/loans/${loanId}/installments/${row.installmentNumber}/waive-penalty`, {
+        method: 'POST', body: { amount: Number(amount), reason: reason.trim() },
+      });
+      onDone(`Waived ${fmtMoney(amount, currency)} of late fee on installment ${row.installmentNumber}.`);
+    } catch (err) { setError(errText(err)); setBusy(false); }
+  }
+
+  return (
+    <Modal title={`Waive late fee: installment ${row.installmentNumber}`} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-ink-soft">Unpaid late fee: <strong>{fmtMoney(unpaid, currency)}</strong>. The borrower is told. Only the unpaid part can be waived.</p>
+        <ErrorNote text={error} />
+        <Field label={`Amount to waive (${currency})`}><input required inputMode="decimal" className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+        <Field label="Reason" hint="Kept in the audit log"><textarea required rows={2} maxLength={300} className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <button disabled={busy || !valid || reason.trim().length < 3}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+          {busy && <Loader2 size={16} className="animate-spin" />} Waive {valid ? fmtMoney(amount, currency) : ''}
+        </button>
+      </form>
+    </Modal>
+  );
+}
+
+function RefundModal({ loanId, txn, currency, onClose, onDone }: {
+  loanId: string; txn: Txn; currency: string; onClose: () => void; onDone: (message: string) => void;
+}) {
+  const excess = String(txn.metadata?.excess ?? '0');
+  const [method, setMethod] = useState('MOBILE_MONEY');
+  const [providerRef, setProviderRef] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      const r = await api<{ reference: string }>(`/admin/loans/${loanId}/transactions/${txn.id}/refund-excess`, {
+        method: 'POST', body: { method, providerRef: providerRef.trim() || undefined },
+      });
+      onDone(`Refund of ${fmtMoney(excess, currency)} recorded (${r.reference}).`);
+    } catch (err) { setError(errText(err)); setBusy(false); }
+  }
+
+  return (
+    <Modal title="Record refund" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-ink-soft">This <strong>records</strong> that you sent back <strong>{fmtMoney(excess, currency)}</strong>. It does not send money: refund the borrower first, then record it here.</p>
+        <ErrorNote text={error} />
+        <Field label="How did you send it?">
+          <select className={inputCls} value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option value="MOBILE_MONEY">Mobile money</option><option value="BANK_TRANSFER">Bank transfer</option><option value="CASH">Cash</option>
+          </select>
+        </Field>
+        <Field label="Reference (optional)"><input className={inputCls} maxLength={100} value={providerRef} onChange={(e) => setProviderRef(e.target.value)} /></Field>
+        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+          {busy && <Loader2 size={16} className="animate-spin" />} Record refund
         </button>
       </form>
     </Modal>

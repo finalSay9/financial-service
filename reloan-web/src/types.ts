@@ -139,7 +139,7 @@ export interface LoanListItem {
 
 export interface ScheduleRow {
   installmentNumber: number; dueDate: string; principalAmount: string; interestAmount: string; feeAmount: string;
-  penaltyAmount: string; amountDue: string; amountPaid: string; remainingBalance: string; status: string; paidAt: string | null;
+  penaltyAmount: string; penaltyPaid: string; amountDue: string; amountPaid: string; remainingBalance: string; status: string; paidAt: string | null;
 }
 export interface PreviewRow { installmentNumber: number; dueDate: string; principal: string; interest: string; fee: string; total: string }
 

@@ -66,7 +66,7 @@ export default function PortalStatement() {
                 {txns.data.map((t) => (
                   <tr key={t.id} className="border-t border-mist">
                     <td className="px-3 py-2">{dateTime(t.createdAt)}</td>
-                    <td className="px-3 py-2">{t.type === 'DISBURSEMENT' ? 'Loan paid out' : 'Repayment'}</td>
+                    <td className="px-3 py-2">{({ DISBURSEMENT: 'Loan paid out', REPAYMENT: 'Repayment', ADJUSTMENT: 'Late fee waived', REFUND: 'Refund' } as Record<string, string>)[t.type] ?? t.type}</td>
                     <td className="num px-3 py-2">{t.reference}</td>
                     <td className="num px-3 py-2 text-right font-semibold">{m(t.amount)}</td>
                   </tr>
