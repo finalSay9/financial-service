@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+
 import { ActorType, InstallmentStatus, LoanStatus, NotificationType, Prisma, TransactionStatus, TransactionType } from '../generated/prisma/client.js';
 import { writeAudit } from '../common/audit.js';
 import { PrismaService } from '../prisma/prisma.service.js';

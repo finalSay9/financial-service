@@ -134,7 +134,7 @@ export class BorrowersService {
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.borrower.findMany({
-        where, select: BORROWER_SAFE_SELECT, orderBy: { createdAt: 'desc' }, skip, take: limit,
+        where, select: { ...BORROWER_SAFE_SELECT, _count: { select: { loans: true } } }, orderBy: { createdAt: 'desc' }, skip, take: limit,
       }),
       this.prisma.borrower.count({ where }),
     ]);

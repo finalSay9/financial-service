@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Search } from 'lucide-react';
+import { ChevronRight, Loader2, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import Avatar from '../components/Avatar';
 import Modal from '../components/Modal';
 import Pager from '../components/Pager';
 import StatusBadge from '../components/StatusBadge';
 import { api, errText } from '../lib/api';
-import { dateTime } from '../lib/format';
+import { dateTime, longDate } from '../lib/format';
 import { useDebounced } from '../lib/hooks';
-import { DOCUMENT_LABELS, type BorrowerDetail, type BorrowerProfile, type Page } from '../types';
+import { DOCUMENT_LABELS, type BorrowerDetail, type BorrowerListItem, type Page } from '../types';
+
+const COLS = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1.5fr)_130px_60px_110px_24px]';
 
 export default function Borrowers() {
   const [search, setSearch] = useState('');
   const debounced = useDebounced(search.trim());
   const [kyc, setKyc] = useState('');
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<Page<BorrowerProfile> | null>(null);
+  const [data, setData] = useState<Page<BorrowerListItem> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -23,10 +26,10 @@ export default function Borrowers() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    const q = new URLSearchParams({ page: String(page), limit: '12' });
+    const q = new URLSearchParams({ page: String(page), limit: '15' });
     if (debounced) q.set('search', debounced);
     if (kyc) q.set('kycStatus', kyc);
-    api<Page<BorrowerProfile>>(`/admin/borrowers?${q}`)
+    api<Page<BorrowerListItem>>(`/admin/borrowers?${q}`)
       .then((r) => { if (!cancelled) { setData(r); setError(null); } })
       .catch((e) => { if (!cancelled) setError(errText(e)); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -48,7 +51,7 @@ export default function Borrowers() {
         </label>
         <select aria-label="Filter by KYC status" value={kyc} onChange={(e) => { setKyc(e.target.value); setPage(1); }}
           className="rounded-2xl bg-white px-4 py-2.5 text-sm shadow-sm ring-1 ring-brand-200/60">
-          <option value="">Any KYC status</option>
+          <option value="">Any identity status</option>
           <option value="PENDING">Pending</option>
           <option value="NEEDS_REVIEW">Needs review</option>
           <option value="VERIFIED">Verified</option>
@@ -63,21 +66,34 @@ export default function Borrowers() {
       ) : data && data.items.length === 0 ? (
         <p className="card-sky rounded-3xl p-10 text-center text-ink-soft">No borrowers match these filters.</p>
       ) : (
-        <div className={`grid gap-3 md:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
-          {data?.items.map((b) => (
-            <button key={b.id} onClick={() => setOpenId(b.id)}
-              className="flex items-center gap-4 card-sky rounded-3xl p-4 text-left shadow-sm ring-1 ring-brand-200/60 transition hover:shadow-lg">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 font-display font-bold text-white">
-                {b.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{b.name}</p>
-                <p className="num truncate text-sm text-ink-soft">{b.phone}</p>
-                <p className="truncate text-xs text-ink-soft">{b.occupation}</p>
-              </div>
-              <StatusBadge status={b.kycStatus} />
-            </button>
-          ))}
+        <div className={`overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-brand-200/60 ${loading ? 'opacity-60' : ''}`}>
+          <div className={`hidden gap-x-4 bg-brand-50 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-brand-700 lg:grid ${COLS}`}>
+            <span>Borrower</span><span>Work and address</span><span>Email</span><span>Identity</span><span>Loans</span><span>Joined</span><span />
+          </div>
+          <ul className="divide-y divide-brand-100">
+            {data?.items.map((b) => (
+              <li key={b.id}>
+                <button onClick={() => setOpenId(b.id)} className={`grid w-full items-center gap-x-4 gap-y-2 px-5 py-4 text-left transition hover:bg-brand-50 ${COLS}`}>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={b.name} url={b.avatarUrl} />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{b.name}</p>
+                      <p className="num truncate text-xs text-ink-soft">{b.phone}</p>
+                    </div>
+                  </div>
+                  <div className="min-w-0 text-sm">
+                    <p className="truncate">{b.occupation}</p>
+                    <p className="truncate text-xs text-ink-soft">{b.address}</p>
+                  </div>
+                  <p className="truncate text-sm text-ink-soft">{b.email ?? '—'}</p>
+                  <div><StatusBadge status={b.kycStatus} /></div>
+                  <p className="num text-sm font-semibold">{b._count.loans}</p>
+                  <p className="text-sm text-ink-soft">{longDate(b.createdAt)}</p>
+                  <ChevronRight size={18} className="hidden text-ink-soft lg:block" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -111,9 +127,12 @@ function BorrowerModal({ id, onClose }: { id: string; onClose: () => void }) {
       {b && (
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="font-display text-xl font-bold">{b.name}</p>
-              <p className="num text-sm text-ink-soft">{b.phone}{b.phoneVerifiedAt ? '' : ' · not verified'}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar name={b.name} url={b.avatarUrl} size={56} />
+              <div className="min-w-0">
+                <p className="truncate font-display text-xl font-bold">{b.name}</p>
+                <p className="num text-sm text-ink-soft">{b.phone}{b.phoneVerifiedAt ? '' : ' · not verified'}</p>
+              </div>
             </div>
             <StatusBadge status={b.kycStatus} />
           </div>
@@ -136,9 +155,7 @@ function BorrowerModal({ id, onClose }: { id: string; onClose: () => void }) {
             ) : (
               <p className="mt-1 text-ink-soft">No document submitted yet.</p>
             )}
-            {open && canReview && (
-              <Link to="/kyc" className="mt-3 inline-block font-semibold text-brand-700 hover:underline">Open the review queue</Link>
-            )}
+            {open && canReview && <Link to="/kyc" className="mt-3 inline-block font-semibold text-brand-700 hover:underline">Open the review queue</Link>}
           </div>
         </div>
       )}

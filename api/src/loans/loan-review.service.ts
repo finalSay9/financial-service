@@ -36,7 +36,7 @@ export class LoanReviewService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.loan.findMany({
         where, orderBy: { createdAt: 'desc' }, skip, take: limit,
-        select: { ...LOAN_LIST_SELECT, borrower: { select: { id: true, name: true, phone: true } } },
+        select: { ...LOAN_LIST_SELECT, borrower: { select: { id: true, name: true, phone: true, avatarUrl: true } } },
       }),
       this.prisma.loan.count({ where }),
     ]);

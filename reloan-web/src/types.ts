@@ -134,7 +134,7 @@ export interface LoanListItem {
   repaymentFrequency: RepaymentFrequency; interestRate: string; createdAt: string;
   firstPaymentDueAt: string | null; maturityDate: string | null;
   product: { id: string; name: string };
-  borrower?: { id: string; name: string; phone: string };
+  borrower?: { id: string; name: string; phone: string; avatarUrl?: string | null };
 }
 
 export interface ScheduleRow {
@@ -209,3 +209,5 @@ export interface ArrearsReport {
   }[];
 }
 export interface BorrowerTxn { id: string; type: 'DISBURSEMENT' | 'REPAYMENT' | string; amount: string; reference: string; createdAt: string }
+
+export interface BorrowerListItem extends BorrowerProfile { _count: { loans: number } }
