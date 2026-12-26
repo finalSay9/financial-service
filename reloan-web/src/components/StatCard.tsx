@@ -17,14 +17,14 @@ const tones = {
 
 export default function StatCard({ label, value, note, icon: Icon, tone = 'brand' }: Props) {
   return (
-    <div className="card-sky rounded-3xl p-5 shadow-sm ring-1 ring-brand-100">
+    <div className="card-sky rounded-3xl p-4 shadow-sm sm:p-5 ring-1 ring-brand-100">
       <div className="flex items-center justify-between">
         <p className="text-sm text-ink-soft">{label}</p>
         <span className={`grid size-9 place-items-center rounded-xl ${tones[tone]}`}>
           <Icon size={18} />
         </span>
       </div>
-      <p className="num mt-3 font-display text-3xl font-bold tracking-tight">{value}</p>
+      <p className="num mt-2 break-words font-display text-xl font-bold tracking-tight sm:mt-3 sm:text-3xl">{value}</p>
       <p className="mt-1 text-xs text-ink-soft">{note}</p>
     </div>
   );

@@ -67,7 +67,7 @@ export default function Loans() {
           <ul className="divide-y divide-brand-100">
             {data?.items.map((l) => (
               <li key={l.id}>
-                <Link to={`/loans/${l.id}`} className={`grid items-center gap-x-4 gap-y-2 px-5 py-4 transition hover:bg-brand-50 ${COLS}`}>
+                <Link to={`/loans/${l.id}`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 transition hover:bg-brand-50 lg:gap-x-4 lg:px-5 ${COLS}`}>
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={l.borrower?.name ?? '?'} url={l.borrower?.avatarUrl} />
                     <div className="min-w-0">
@@ -75,7 +75,7 @@ export default function Loans() {
                       <p className="num truncate text-xs text-ink-soft">{l.borrower?.phone}</p>
                     </div>
                   </div>
-                  <div className="min-w-0">
+                  <div className="col-span-2 min-w-0 lg:col-span-1">
                     <p className="num text-sm font-medium">{l.loanNumber}</p>
                     <p className="truncate text-xs text-ink-soft">{l.product.name} · {l.purpose}</p>
                   </div>
@@ -83,11 +83,11 @@ export default function Loans() {
                     <p className="num font-semibold">{fmtMoney(l.amount, l.currency)}</p>
                     <p className="text-xs text-ink-soft">{fmtMoney(l.totalPayable, l.currency)} to repay</p>
                   </div>
-                  <div className="text-sm">
+                  <div className="text-right text-sm lg:text-left">
                     <p>{termText(l.termValue, l.termUnit)}</p>
                     <p className="text-xs text-ink-soft">{FREQ_TEXT[l.repaymentFrequency]} · applied {longDate(l.createdAt)}</p>
                   </div>
-                  <div><StatusBadge status={l.status} /></div>
+                  <div className="col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-auto"><StatusBadge status={l.status} /></div>
                   <ChevronRight size={18} className="hidden text-ink-soft lg:block" />
                 </Link>
               </li>

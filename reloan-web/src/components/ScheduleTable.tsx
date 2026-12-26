@@ -18,7 +18,7 @@ export default function ScheduleTable({ repayments, preview, currency, onWaive }
   return (
     <div>
       {!real && <p className="mb-2 text-xs text-ink-soft">Estimated schedule. Dates are fixed when the loan is disbursed.</p>}
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-brand-200/60">
+      <div className="hidden overflow-x-auto rounded-2xl bg-white ring-1 ring-brand-200/60 sm:block">
         <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="bg-brand-50 text-brand-700">
             <tr>{heads.map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
@@ -52,6 +52,32 @@ export default function ScheduleTable({ repayments, preview, currency, onWaive }
           </tbody>
         </table>
       </div>
+
+      <ul className="divide-y divide-brand-100 overflow-hidden rounded-2xl bg-white ring-1 ring-brand-200/60 sm:hidden">
+        {rows.map((r) => (
+          <li key={r.n} className="flex items-start justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold"><span className="num text-ink-soft">#{r.n}</span> · {longDate(r.due)}</p>
+              <p className="num mt-0.5 text-xs text-ink-soft">
+                {real ? `Paid ${m(r.paid ?? '0')} of ${m(r.total)}` : `Principal ${m(r.principal)} + interest ${m(r.interest)}${Number(r.fee) > 0 ? ` + fee ${m(r.fee)}` : ''}`}
+              </p>
+              {Number(r.penalty) > 0 && <p className="num mt-0.5 text-xs font-semibold text-coral-600">Late fee {m(r.penalty)}</p>}
+              {real && onWaive && r.src && r.status !== 'PAID' && Number(r.src.penaltyAmount) - Number(r.src.penaltyPaid) > 0.004 && (
+                <button onClick={() => onWaive(r.src!)} className="mt-1 text-xs font-semibold text-brand-700 underline">Waive fee</button>
+              )}
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="num text-sm font-semibold">{m(r.total)}</p>
+              {r.status && (
+                <div className="mt-1">
+                  <StatusBadge status={r.status === 'PAID' ? 'VERIFIED' : r.status === 'OVERDUE' ? 'DEFAULTED' : 'PENDING'}
+                    label={r.status.replace('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())} />
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

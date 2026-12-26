@@ -93,7 +93,13 @@ export default function PortalApply() {
 
       {product && (
         <form onSubmit={submit} className="grid gap-6 lg:grid-cols-5">
-          <div className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-brand-200/60 lg:col-span-3">
+          <div className="space-y-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-brand-200/60 sm:p-6 lg:col-span-3">
+            {quote && (
+              <div className="sticky top-16 z-10 flex justify-between gap-3 rounded-2xl bg-brand-600 px-4 py-2.5 text-sm text-white shadow-lg lg:hidden">
+                <span>First payment <b className="num">{m(quote.installments[0].total)}</b></span>
+                <span>Total <b className="num">{m(quote.totalPayable)}</b></span>
+              </div>
+            )}
             <Field label={`Amount (${product.currency})`}>
               <input required inputMode="decimal" className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value)} />
               <input type="range" aria-label="Amount" className="mt-3 w-full accent-brand-600" min={Number(product.minAmount)} max={Number(product.maxAmount)}

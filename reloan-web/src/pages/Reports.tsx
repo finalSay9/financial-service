@@ -39,8 +39,8 @@ export default function Reports() {
 
       {data && (
         <>
-          <section className="grid gap-4 lg:grid-cols-5">
-            <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-lg lg:col-span-1">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+            <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-lg col-span-2 lg:col-span-1">
               <p className="text-sm text-white/90">Portfolio at risk</p>
               <p className="num mt-1 font-display text-4xl font-bold">{data.par === null ? '—' : `${data.par}%`}</p>
               <p className="mt-2 text-xs text-white/90">of the {m(data.totalOutstanding)} outstanding is on loans with a late installment</p>

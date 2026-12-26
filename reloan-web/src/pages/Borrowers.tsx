@@ -73,7 +73,7 @@ export default function Borrowers() {
           <ul className="divide-y divide-brand-100">
             {data?.items.map((b) => (
               <li key={b.id}>
-                <button onClick={() => setOpenId(b.id)} className={`grid w-full items-center gap-x-4 gap-y-2 px-5 py-4 text-left transition hover:bg-brand-50 ${COLS}`}>
+                <button onClick={() => setOpenId(b.id)} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-4 text-left transition hover:bg-brand-50 lg:gap-x-4 lg:px-5 ${COLS}`}>
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={b.name} url={b.avatarUrl} />
                     <div className="min-w-0">
@@ -81,14 +81,14 @@ export default function Borrowers() {
                       <p className="num truncate text-xs text-ink-soft">{b.phone}</p>
                     </div>
                   </div>
-                  <div className="min-w-0 text-sm">
+                  <div className="col-span-2 min-w-0 text-sm lg:col-span-1">
                     <p className="truncate">{b.occupation}</p>
                     <p className="truncate text-xs text-ink-soft">{b.address}</p>
                   </div>
-                  <p className="truncate text-sm text-ink-soft">{b.email ?? '—'}</p>
-                  <div><StatusBadge status={b.kycStatus} /></div>
-                  <p className="num text-sm font-semibold">{b._count.loans}</p>
-                  <p className="text-sm text-ink-soft">{longDate(b.createdAt)}</p>
+                  <p className="col-span-2 truncate text-sm text-ink-soft lg:col-span-1">{b.email ?? '—'}</p>
+                  <div className="col-start-2 row-start-1 justify-self-end lg:col-auto lg:row-auto lg:justify-self-auto"><StatusBadge status={b.kycStatus} /></div>
+                  <p className="num text-sm font-semibold"><span className="font-normal text-ink-soft lg:hidden">Loans: </span>{b._count.loans}</p>
+                  <p className="text-right text-sm text-ink-soft lg:text-left"><span className="lg:hidden">Joined </span>{longDate(b.createdAt)}</p>
                   <ChevronRight size={18} className="hidden text-ink-soft lg:block" />
                 </button>
               </li>

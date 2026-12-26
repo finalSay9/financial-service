@@ -24,7 +24,7 @@ export default function Modal({ title, onClose, children, wide }: {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-brand-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-end bg-brand-950/50 backdrop-blur-sm sm:place-items-center sm:p-4"
       onMouseDown={(e) => { pressedOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => {
         if (pressedOnBackdrop.current && e.target === e.currentTarget) onClose();
@@ -36,15 +36,15 @@ export default function Modal({ title, onClose, children, wide }: {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[calc(100dvh-2rem)] w-full flex-col rounded-3xl bg-white shadow-2xl ${wide ? 'max-w-xl' : 'max-w-md'}`}
+        className={`flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl ${wide ? 'sm:max-w-xl' : 'sm:max-w-md'}`}
       >
-        <div className="flex items-center justify-between px-6 pb-3 pt-6">
+        <div className="flex items-center justify-between px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
           <h2 className="font-display text-xl font-bold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="grid size-8 place-items-center rounded-full hover:bg-mist">
             <X size={18} />
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">{children}</div>
       </div>
     </div>
   );

@@ -75,7 +75,7 @@ export default function LoanDetailPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label="Principal" value={m(loan.amount)} sub={`${termText(loan.termValue, loan.termUnit)}, ${FREQ_TEXT[loan.repaymentFrequency]}`} />
         <Stat label="Total to repay" value={m(loan.totalPayable)} sub={`Interest ${m(loan.totalInterest)} · fees ${m(loan.totalFees)}`} />
         <Stat label="Paid so far" value={m(loan.summary.totalPaid)} />

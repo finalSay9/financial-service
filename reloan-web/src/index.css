@@ -64,3 +64,11 @@ body {
 .num { font-variant-numeric: tabular-nums; }
 
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+
+/* PHONES --------------------------------------------------------------------------------- */
+/* iOS Safari zooms the whole page when you tap a field whose text is smaller than 16px. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px; }
+}
+/* Never let one stray wide element make the whole page wobble sideways. */
+body { overflow-x: clip; }

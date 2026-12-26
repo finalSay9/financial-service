@@ -30,7 +30,7 @@ export default function Dashboard() {
 
       {s && (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Outstanding portfolio" value={m(s.outstanding)} note={`Across ${s.activeLoans} active ${s.activeLoans === 1 ? 'loan' : 'loans'}`} icon={Wallet} tone="brand" />
             <StatCard label="Disbursed this month" value={m(s.disbursedThisMonth)} note={`${m(s.collectedThisMonth)} collected so far`} icon={TrendingUp} tone="cyan" />
             <StatCard label="Collection rate" value={s.collectionRate === null ? '—' : `${s.collectionRate}%`} note="Paid vs. due, last 30 days" icon={Percent} tone="emerald" />
@@ -60,7 +60,7 @@ export default function Dashboard() {
               <div className="mt-6 flex h-44 items-end gap-3">
                 {s.weeklyCollections.map((w) => (
                   <div key={w.weekStart} className="flex flex-1 flex-col items-center gap-2">
-                    <span className="num text-[11px] text-ink-soft">{Number(w.amount) > 0 ? m(w.amount) : ''}</span>
+                    <span className="num hidden text-[11px] text-ink-soft sm:block">{Number(w.amount) > 0 ? m(w.amount) : ''}</span>
                     <div className="flex w-full flex-1 items-end">
                       <div className="w-full rounded-t-xl bg-gradient-to-t from-brand-700 to-brand-500" style={{ height: `${Math.max(3, (Number(w.amount) / max) * 100)}%` }} title={m(w.amount)} />
                     </div>

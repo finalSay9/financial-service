@@ -55,6 +55,10 @@ export default function Login() {
 
       <div className="grid place-items-center p-6">
         <form className="w-full max-w-sm space-y-5" onSubmit={onSubmit}>
+          <div className="flex items-center gap-3 lg:hidden">
+            <span className="grid size-10 place-items-center rounded-2xl bg-brand-600 font-display text-lg font-bold text-white">R</span>
+            <span className="font-display text-xl font-bold text-brand-800">Reloan</span>
+          </div>
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight">Staff sign in</h2>
             <p className="text-ink-soft">Use your company email.</p>
